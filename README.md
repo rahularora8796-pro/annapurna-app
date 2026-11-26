@@ -3,22 +3,43 @@
 Pure veg family restaurant & cafe, Metro Tower, Vijay Nagar, Indore.
 
 ## Links
+- Home / ads landing page (menu, table booking, call, WhatsApp, directions, install app): `https://rahularora8796-pro.github.io/annapurna-app/`
+- Direct booking link (bio, ads, WhatsApp): `https://rahularora8796-pro.github.io/annapurna-app/?book=1`
 - Guest menu (table QR): `https://rahularora8796-pro.github.io/annapurna-app/?table=4` (table number badlo)
 - Staff login (kitchen, floor, owner): `https://rahularora8796-pro.github.io/annapurna-app/#staff`
 
+## Ads ke links (performance marketing)
+Har ad / post ke link mein source aur campaign daalo, taaki Owner → Marketing mein dikhe kaun customer kahan se aaya:
+- Meta: `…/annapurna-app/?book=1&utm_source=facebook&utm_campaign=diwali_offer`
+- Google: `…/annapurna-app/?utm_source=google&utm_campaign=search_cafe_vijaynagar`
+- Instagram bio: `…/annapurna-app/?utm_source=instagram&utm_campaign=bio`
+fbclid / gclid aaye toh source apne aap facebook / google ho jaata hai. Pehla source hi save hota hai (first touch).
+
 ## Kaise kaam karta hai
-- **Frontend:** `index.html` + `app.js` (GitHub Pages pe free hosting).
+- **Frontend:** `index.html` + `app.js` (GitHub Pages pe free hosting). `sw.js` + `manifest.json` se phone pe install hota hai.
 - **Backend:** Supabase project `annapurna` (Mumbai). Saari tables, security rules aur server functions `supabase/migrations/` mein hain.
-- Guest bina login ke order karta hai. Price hamesha database se liya jaata hai, guest badal nahi sakta.
+- Guest bina login ke order / booking karta hai, par naam + mobile zaroori hai. Price, offer discount aur points hamesha database calculate karta hai.
 - Staff (owner, manager, kitchen, waiter) email-password se login karte hain. Har role ko sirf apni screen dikhti hai.
-- Kitchen, floor aur owner screens live update hoti hain (Supabase Realtime).
+- Kitchen, floor, bookings aur owner screens live update hoti hain (Supabase Realtime).
+
+## Owner screens
+- **Today:** sales, ghante ke hisaab se sales, best sellers, UPI vs cash, di gayi chhoot, top customers, low stock.
+- **Bookings:** confirm / seated / no-show / cancel, WhatsApp confirmation, call.
+- **Customers:** poori list + CSV.
+- **Marketing:** groups (new, regulars, 15–45 din se nahi aaye, 45+ din, birthday, top spenders, booking ki par aaye nahi), WhatsApp message with {name} {code}, Meta custom audience CSV, Google Customer Match CSV, source report. Sirf "Send me offers" tick wale customers.
+- **Offers:** codes banao (₹ ya % off, minimum bill, max discount, expiry, ek baar per customer). Guest bill pe code daalta hai.
+- **Menu, Stock, Staff, Feedback.**
+- **Settings:** timing, booking mein max log, phone, WhatsApp, UPI ID, Meta Pixel ID, GA4 ID, address.
+
+## Loyalty
+Har ₹100 pe 5 points. 100 points = ₹100 chhoot (100 ke multiple mein), bill pe "Use my points".
 
 ## Pehli baar setup
 1. `#staff` link kholo, apne email se **Create account** karo, confirmation email ka link dabao.
 2. Login karke **Make me the owner** dabao. Pehla account hi owner banta hai.
-3. Owner → Staff mein kitchen/waiter ke email jodo (wo pehle khud account banayein).
-4. UPI QR ke liye `app.js` mein `upiId` mein apna UPI ID daalo.
-5. Supabase Dashboard → Authentication → URL Configuration mein **Site URL** ko GitHub Pages link pe set karo, taaki confirmation email sahi page pe le jaaye.
+3. Owner → Settings mein phone, WhatsApp, UPI ID daalo. Ads shuru karte waqt Meta Pixel ID aur GA4 ID bhi.
+4. Owner → Staff mein kitchen/waiter ke email jodo (wo pehle khud account banayein).
+5. Supabase Dashboard → Authentication → URL Configuration mein **Site URL** ko GitHub Pages link pe set karo.
 
 ## Table QR codes
 Har table ke liye `?table=1` se `?table=10` wale link ka QR banao aur table pe lagao.
