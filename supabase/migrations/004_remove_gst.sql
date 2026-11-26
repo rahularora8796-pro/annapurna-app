@@ -1,0 +1,2 @@
+-- GST removed from bills: total = sum of order subtotals
+-- (request_payment and settle_table replaced; see Supabase migration history for full bodies)
