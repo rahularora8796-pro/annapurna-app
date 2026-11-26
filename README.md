@@ -31,6 +31,15 @@ fbclid / gclid aaye toh source apne aap facebook / google ho jaata hai. Pehla so
 - **Menu, Stock, Staff, Feedback.**
 - **Settings:** timing, booking mein max log, phone, WhatsApp, UPI ID, Meta Pixel ID, GA4 ID, address.
 
+## Online order (apni app se, Zomato/Swiggy nahi)
+- Home pe **Order delivery** aur **Takeaway**. Direct link: `…/annapurna-app/?order=delivery` ya `?order=takeaway` (ads/bio ke liye, utm ke saath).
+- Delivery sirf Metro Tower se **3 km** tak (Settings mein badlo). Customer "Use my current location" dabata hai; door ho toh order nahi hota aur takeaway ka option aata hai. Server pe bhi check hota hai.
+- Minimum order ₹199, delivery ₹30, ₹499 se upar free (Settings mein badlo). Payment: UPI ya cash on delivery / counter.
+- Customer ko tracking page milta hai: placed → accepted → cooking → ready → out for delivery → delivered, expected time ke saath.
+- Staff → **Online orders**: naye order pe ghanti; time chun ke Accept ya Reject; kitchen board pe "🛵 Delivery #12"; Send out (rider ka naam); Delivered & paid (UPI/cash). Maps, call, WhatsApp button.
+- Owner/Manager rush mein **Pause** kar sakte hain.
+- Har online order usi hisaab mein: sales (Delivery / Takeaway alag dikhte hain), points, customer list. Rider ka kharcha "Delivery / rider" expense mein daalo.
+
 ## Profit & loss (sirf Owner)
 - Owner → **Profit & loss**: Aaj / Kal / 7 din / Is mahine / Pichhle mahine / apni tareekh.
 - Hisaab: menu price pe sales − offer chhoot − points = asli sales; − dealer bills = gross profit; − kharche (rent, salary, bijli, gas, ads…) = **net profit**. Food cost % aur profit margin % bhi.
@@ -66,6 +75,7 @@ Owner → **Tables & QR** → Print QR cards (A4 pe 2 per row). Har card table p
 |---|---|---|---|---|
 | Kitchen board, sold-out items | ✓ | ✓ | ✓ | – |
 | Floor: tables, calls, serving, payment | ✓ | ✓ | – | ✓ |
+| Online orders: accept, send, payment (pause sirf owner/manager) | ✓ | ✓ | – | ✓ |
 | Bookings | ✓ | ✓ | – | ✓ |
 | Menu prices & photos, stock quantity, offers, QR print | ✓ | ✓ | – | – |
 | Sales, profit & loss, expenses, dealer hisaab, purchase rates, stock value | ✓ | – | – | – |
