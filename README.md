@@ -5,7 +5,7 @@ Pure veg family restaurant & cafe, Metro Tower, Vijay Nagar, Indore.
 ## Links
 - Home / ads landing page (menu, table booking, call, WhatsApp, directions, install app): `https://rahularora8796-pro.github.io/annapurna-app/`
 - Direct booking link (bio, ads, WhatsApp): `https://rahularora8796-pro.github.io/annapurna-app/?book=1`
-- Guest menu (table QR): `https://rahularora8796-pro.github.io/annapurna-app/?table=4` (table number badlo)
+- Table QR: Owner → Tables & QR → Print QR cards. Har table ka QR alag aur secret hai (`?t=…`). Purana `?table=4` link ab order nahi leta, taaki koi ghar baithe galat table pe order na kar sake.
 - Staff login (kitchen, floor, owner): `https://rahularora8796-pro.github.io/annapurna-app/#staff`
 
 ## Ads ke links (performance marketing)
@@ -42,4 +42,20 @@ Har ₹100 pe 5 points. 100 points = ₹100 chhoot (100 ke multiple mein), bill 
 5. Supabase Dashboard → Authentication → URL Configuration mein **Site URL** ko GitHub Pages link pe set karo.
 
 ## Table QR codes
-Har table ke liye `?table=1` se `?table=10` wale link ka QR banao aur table pe lagao.
+Owner → **Tables & QR** → Print QR cards (A4 pe 2 per row). Har card table pe chipkao. Nayi table: "Add table". Koi QR kho jaaye ya copy ho jaaye: "New QR" (purana band ho jaata hai).
+
+## Kaun kya dekh sakta hai
+| | Owner | Manager | Kitchen | Waiter |
+|---|---|---|---|---|
+| Kitchen board, sold-out items | ✓ | ✓ | ✓ | – |
+| Floor: tables, calls, serving, payment | ✓ | ✓ | – | ✓ |
+| Bookings | ✓ | ✓ | – | ✓ |
+| Sales, menu prices & photos, stock, offers, QR print | ✓ | ✓ | – | – |
+| Customer list, marketing, audience CSVs | ✓ | – | – | – |
+| Staff, settings, new table QR | ✓ | – | – | – |
+
+Customer login nahi karta: table QR scan → menu → naam + mobile ek baar.
+Ye rules database mein lagaye gaye hain, sirf screen pe nahi.
+
+## Menu photos
+Owner/Manager → Menu & photos → har dish pe "Add photo" (phone camera ya gallery). Photo phone pe hi chhoti (WebP) ho kar upload hoti hai, menu fast khulta hai.

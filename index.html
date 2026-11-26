@@ -139,6 +139,25 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 #staffTabs button#logoutBtn{color:#f3d9dd}
 .link{border:0;background:none;color:var(--maroon);font:inherit;font-weight:600;text-decoration:underline;padding:0;cursor:pointer}
 .hero a.pill{color:var(--maroon)}
+.dish.ph{padding:0;display:block;overflow:hidden}
+.dish.ph .dbody{padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}
+.img{display:block;border:0;padding:0;width:100%;background:var(--light);cursor:zoom-in}
+.img img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.zoom img{width:100%;border-radius:14px;display:block;margin-bottom:12px}
+.sugg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.sg{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--white);text-align:left;padding:0;cursor:pointer;font:inherit}
+.sg img,.sg .noimg{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.sg .noimg{background:var(--light);color:var(--maroon);display:grid;place-items:center;font-family:var(--h);font-weight:600;font-size:22px}
+.sg div{padding:6px 8px;font-size:13px;line-height:1.3}
+.sg b{display:block;font-family:var(--h);color:var(--maroon)}
+.thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--light);flex:none}
+.roleb{background:var(--marigold);color:var(--ink);border-radius:999px;padding:4px 12px;font-family:var(--h);font-weight:600;font-size:13px;align-self:center;white-space:nowrap}
+.qrcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.qrcard{border:2px solid var(--maroon);border-radius:16px;padding:16px;text-align:center;break-inside:avoid;background:var(--white)}
+.qrcard svg{width:180px;height:180px}
+.qrcard h3{font-size:26px;color:var(--maroon);margin:4px 0}
+.access{width:100%;border-collapse:collapse;font-size:14px}.access td,.access th{border-top:1px solid var(--line);padding:8px 4px;text-align:left}
+@media print{header.top,.chips,.noprint,#toast{display:none!important}body,main{background:#fff;padding:0;margin:0}.panel{border:0;padding:0}.qrcards{grid-template-columns:repeat(2,1fr);gap:20px}.qrcard{page-break-inside:avoid}}
 .tableTag{background:var(--white);color:var(--maroon);border-radius:999px;padding:8px 14px;font-family:var(--h);font-weight:600;font-size:14px}
 </style>
 </head>
@@ -182,6 +201,6 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 <div class="toast" id="toast" role="status"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
