@@ -31,6 +31,15 @@ fbclid / gclid aaye toh source apne aap facebook / google ho jaata hai. Pehla so
 - **Menu, Stock, Staff, Feedback.**
 - **Settings:** timing, booking mein max log, phone, WhatsApp, UPI ID, Meta Pixel ID, GA4 ID, address.
 
+## Dealers & purchases (Owner + Manager)
+- **Add dealer:** naam, phone, kya supply karta hai.
+- **+ New bill:** dealer, bill no., date, items (maal, quantity, rate). Amount aur total apne aap. "Paid now" mein jitna abhi diya. Save karte hi stock apne aap badh jaata hai.
+- **Pay:** baad mein diya paisa (cash / UPI / bank / cheque). Dealer ka baaki apne aap ghatta hai.
+- **Hisaab:** dealer ki date-wise list (bill, payment, running balance), CSV, aur WhatsApp pe hisaab bhejna.
+- Upar: dealers ka kul baaki, is mahine ki khareed, is mahine diya, stock ki keemat. Neeche is mahine kaunsa maal kitna aur kis average rate pe aaya.
+- Galat entry sirf Owner cancel kar sakta hai; delete nahi hoti, "Cancelled" likha rehta hai.
+- **Stock tab:** Used, Wastage (₹ mein nuksaan), Count (closing ginti, farq apne aap). Har badlaav naam aur time ke saath History mein.
+
 ## Loyalty
 Har ₹100 pe 5 points. 100 points = ₹100 chhoot (100 ke multiple mein), bill pe "Use my points".
 
@@ -50,7 +59,8 @@ Owner → **Tables & QR** → Print QR cards (A4 pe 2 per row). Har card table p
 | Kitchen board, sold-out items | ✓ | ✓ | ✓ | – |
 | Floor: tables, calls, serving, payment | ✓ | ✓ | – | ✓ |
 | Bookings | ✓ | ✓ | – | ✓ |
-| Sales, menu prices & photos, stock, offers, QR print | ✓ | ✓ | – | – |
+| Sales, menu prices & photos, stock, offers, QR print, dealers & purchases | ✓ | ✓ | – | – |
+| Cancel a dealer bill / payment | ✓ | – | – | – |
 | Customer list, marketing, audience CSVs | ✓ | – | – | – |
 | Staff, settings, new table QR | ✓ | – | – | – |
 
