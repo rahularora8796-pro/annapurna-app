@@ -31,7 +31,15 @@ fbclid / gclid aaye toh source apne aap facebook / google ho jaata hai. Pehla so
 - **Menu, Stock, Staff, Feedback.**
 - **Settings:** timing, booking mein max log, phone, WhatsApp, UPI ID, Meta Pixel ID, GA4 ID, address.
 
-## Dealers & purchases (Owner + Manager)
+## Profit & loss (sirf Owner)
+- Owner → **Profit & loss**: Aaj / Kal / 7 din / Is mahine / Pichhle mahine / apni tareekh.
+- Hisaab: menu price pe sales − offer chhoot − points = asli sales; − dealer bills = gross profit; − kharche (rent, salary, bijli, gas, ads…) = **net profit**. Food cost % aur profit margin % bhi.
+- **Galla (cash counter):** cash sales − cash kharcha − dealers ko cash = counter mein kitna hona chahiye. UPI alag.
+- Din-wise table, 12 mahine ka chart, top dishes, kharchon ki list. CSV download aur Print/PDF.
+- **+ Add expense:** rent, salary, bijli, gas, paani, internet, marketing, repair, packaging, safai, commission, tax, other.
+- Manager, kitchen, waiter ko koi sales, profit, kharcha, dealer hisaab, khareed rate ya stock ki keemat nahi dikhti. Ye database mein band hai.
+
+## Dealers & purchases (sirf Owner)
 - **Add dealer:** naam, phone, kya supply karta hai.
 - **+ New bill:** dealer, bill no., date, items (maal, quantity, rate). Amount aur total apne aap. "Paid now" mein jitna abhi diya. Save karte hi stock apne aap badh jaata hai.
 - **Pay:** baad mein diya paisa (cash / UPI / bank / cheque). Dealer ka baaki apne aap ghatta hai.
@@ -59,8 +67,8 @@ Owner → **Tables & QR** → Print QR cards (A4 pe 2 per row). Har card table p
 | Kitchen board, sold-out items | ✓ | ✓ | ✓ | – |
 | Floor: tables, calls, serving, payment | ✓ | ✓ | – | ✓ |
 | Bookings | ✓ | ✓ | – | ✓ |
-| Sales, menu prices & photos, stock, offers, QR print, dealers & purchases | ✓ | ✓ | – | – |
-| Cancel a dealer bill / payment | ✓ | – | – | – |
+| Menu prices & photos, stock quantity, offers, QR print | ✓ | ✓ | – | – |
+| Sales, profit & loss, expenses, dealer hisaab, purchase rates, stock value | ✓ | – | – | – |
 | Customer list, marketing, audience CSVs | ✓ | – | – | – |
 | Staff, settings, new table QR | ✓ | – | – | – |
 
