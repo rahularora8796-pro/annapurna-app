@@ -61,11 +61,22 @@ fbclid / gclid aaye toh source apne aap facebook / google ho jaata hai. Pehla so
 Har ₹100 pe 5 points. 100 points = ₹100 chhoot (100 ke multiple mein), bill pe "Use my points".
 
 ## Pehli baar setup
-1. `#staff` link kholo, apne email se **Create account** karo, confirmation email ka link dabao.
-2. Login karke **Make me the owner** dabao. Pehla account hi owner banta hai.
+1. **Supabase dashboard (ek baar):**
+   - Authentication → Sign In / Providers → Email → **Confirm email: OFF** → Save. (Supabase ka free email sirf 2 mail/ghanta bhejta hai, isliye staff ID bina email ke banti hai.)
+   - Authentication → URL Configuration → Site URL: `https://rahularora8796-pro.github.io/annapurna-app/` aur Redirect URLs mein `https://rahularora8796-pro.github.io/annapurna-app/**` add karo.
+2. **Staff IDs:** `#staff` link kholo → **First time? Create my ID** → apna email, apna naya password, aur joining code. Code wale role ka dashboard khul jaata hai.
+   - Pehle 4 codes (owner, manager, kitchen, waiter) Claude ne chat mein diye hain. Har code ek hi baar chalta hai.
+   - Naye staff ke liye: Owner → Staff → **Make joining code** → WhatsApp pe bhejo.
 3. Owner → Settings mein phone, WhatsApp, UPI ID daalo. Ads shuru karte waqt Meta Pixel ID aur GA4 ID bhi.
-4. Owner → Staff mein kitchen/waiter ke email jodo (wo pehle khud account banayein).
-5. Supabase Dashboard → Authentication → URL Configuration mein **Site URL** ko GitHub Pages link pe set karo.
+
+## Customer login (Google / Gmail)
+1. Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID** (Web application).
+   - Authorized JavaScript origins: `https://rahularora8796-pro.github.io`
+   - Authorized redirect URI: `https://rndhuavcicbchteshmgz.supabase.co/auth/v1/callback`
+2. Client ID aur Client secret copy karo → Supabase → Authentication → Sign In / Providers → **Google** → Enable → paste → Save.
+3. App mein Owner → Settings → **Customer sign-in**: Optional ya Required.
+   - Required: order / online order / booking se pehle Google sign-in zaroori (server pe bhi lagu).
+   - Pehli baar customer apna mobile number ek baar jodta hai; phir naam/number apne aap, aur "My account" mein points, bills, chal rahe orders.
 
 ## Table QR codes
 Owner → **Tables & QR** → Print QR cards (A4 pe 2 per row). Har card table pe chipkao. Nayi table: "Add table". Koi QR kho jaaye ya copy ho jaaye: "New QR" (purana band ho jaata hai).
