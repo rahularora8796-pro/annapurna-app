@@ -162,6 +162,65 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 .access{width:100%;border-collapse:collapse;font-size:14px}.access td,.access th{border-top:1px solid var(--line);padding:8px 4px;text-align:left}
 @media print{header.top,.chips,.noprint,#toast{display:none!important}body,main{background:#fff;padding:0;margin:0}.panel{border:0;padding:0}.qrcards{grid-template-columns:repeat(2,1fr);gap:20px}.qrcard{page-break-inside:avoid}}
 .tableTag{background:var(--white);color:var(--maroon);border-radius:999px;padding:8px 14px;font-family:var(--h);font-weight:600;font-size:14px}
+
+/* phone fixes: tabs never squash or overlap, wide tables scroll inside their card */
+.modes>*{flex:none}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.access th{white-space:nowrap;font-weight:600}
+.roleb[hidden]{display:none}
+@media(max-width:600px){
+ .top{padding-top:10px}
+ .bar{gap:8px;flex-wrap:nowrap}
+ .brand{gap:8px}.brand svg{width:36px;height:36px}.brand h1{font-size:21px}
+ .pill{padding:6px 12px;min-height:38px}
+ .roleb{padding:4px 10px;font-size:12px}
+ .modes{margin-top:6px;gap:0}
+ .modes button{padding:10px 12px;font-size:14px}
+ main{padding:14px 14px 110px}
+ .panel{padding:14px;border-radius:14px}
+ .panel h2{font-size:18px}
+ .vtitle h2{font-size:22px}
+ .access{font-size:13px}.access td,.access th{padding:7px 6px}
+ .item>.num:last-child,.item>span:last-child:not(:first-child){margin-left:auto;text-align:right}
+ .item{gap:6px 10px;padding:10px 0}
+ .chips{gap:6px}.chips button{padding:8px 14px}
+ .hero{padding:16px}
+}
+
+/* cards for people/rows on phones */
+.pc{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.pc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pc-h b,.pc-h .link{font-family:var(--h);font-weight:600;font-size:16px;text-align:left}
+.pc-due{font-family:var(--h);font-weight:600;font-size:18px;white-space:nowrap;text-align:right;line-height:1.2}
+.pc-due small{display:block;font:400 12px var(--b);color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:10px}
+.stats div{background:var(--light);border-radius:8px;padding:6px 8px;line-height:1.25}
+.stats span{display:block;font-size:12px;color:var(--soft)}
+.stats b{font-family:var(--h);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pc .acts{margin-top:10px}
+.lowset{display:flex;gap:6px;align-items:center}
+.prc{display:inline-flex;align-items:center;gap:4px;font-family:var(--h)}
+.optout{display:flex;align-items:center;gap:6px}
+span.thumb{border:1.5px dashed #d8cfc7;background:var(--white)}
+a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
+@media(max-width:600px){
+ .item>.acts{flex:1 1 100%}
+ .acts.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .acts.grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lowset .note{white-space:nowrap}
+ .acts.grid>button,.acts.grid>a{width:100%!important;justify-content:center;text-align:center}
+ .acts.grid>.lowset,.acts.grid>.dldue{grid-column:1/-1}
+ .lowset input{flex:1 1 0;width:0!important}
+ .lowset button{flex:none}
+ .prc input{width:100%!important}
+ .item .ghost,.item .big,.pc .ghost,.pc .big,.item a.ghost{min-height:40px;padding:8px 10px;font-size:14px}
+ .optout{flex:1 1 100%}
+ .heroAct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .heroAct>.pill{justify-content:center;text-align:center;font-size:15px!important;padding:6px 10px!important;min-height:48px!important}
+ .heroAct>[data-kind],.heroAct>:last-child:nth-child(odd){grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -172,6 +231,7 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
       <div><h1>Annapurna</h1><small id="sub"></small></div>
     </div>
     <span class="tableTag" id="tableTag"><span id="tLab"></span></span>
+    <span class="roleb" id="roleTag" hidden></span>
     <button class="pill" id="langBtn" type="button"></button>
   </div>
   <nav class="modes" role="tablist" aria-label="Staff sections" id="staffTabs"></nav>
@@ -209,6 +269,6 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=17"></script>
+<script src="../app.js?v=21"></script>
 </body>
 </html>
