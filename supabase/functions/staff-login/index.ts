@@ -27,25 +27,33 @@ Deno.serve(async (req) => {
     if ((count ?? 0) >= 10) return json({ error: "Too many wrong codes. Wait 15 minutes and try again." }, 429);
 
     const body = await req.json().catch(() => ({}));
-    const code = String(body.code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    const fail = async () => {
+    // Accept a pasted line too ("Owner code: AB12CD34EF"): try the whole text and each word in it.
+    const raw = String(body.code ?? "").toUpperCase().slice(0, 200);
+    const cands = new Set<string>();
+    const whole = raw.replace(/[^A-Z0-9]/g, "");
+    if (whole.length >= 6 && whole.length <= 16) cands.add(whole);
+    for (const w of raw.split(/[^A-Z0-9]+/)) if (w.length >= 6 && w.length <= 16) cands.add(w);
+    const fail = async (why: string) => {
+      console.log("staff-login fail", why, { len: whole.length, words: cands.size });
       await admin.from("login_fails").insert({ ip });
       return json({ error: "This code is not valid. Ask the owner for your code." }, 400);
     };
-    if (code.length < 6 || code.length > 16) return await fail();
+    if (!cands.size) return await fail("no code-like text");
 
-    const { data: inv } = await admin.from("staff_invites").select("*").eq("code_hash", await sha256Hex(code)).maybeSingle();
-    if (!inv || inv.revoked) return await fail();
+    const hashes = await Promise.all([...cands].slice(0, 10).map(sha256Hex));
+    const { data: rows } = await admin.from("staff_invites").select("*").in("code_hash", hashes).eq("revoked", false).limit(1);
+    const inv = rows?.[0];
+    if (!inv) return await fail("no matching active code");
 
     let userId: string | null = inv.used_by ?? inv.target_user ?? null;
     if (userId) {
       const { data: st } = await admin.from("staff").select("active").eq("user_id", userId).maybeSingle();
-      if (!st || !st.active) return await fail();
+      if (!st || !st.active) return await fail("staff removed");
       if (!inv.used_by) await admin.from("staff_invites").update({ used_by: userId, used_at: new Date().toISOString() }).eq("id", inv.id);
     } else {
       if (inv.role === "owner") {
         const { data: owners } = await admin.from("staff").select("user_id").eq("role", "owner").eq("active", true);
-        if ((owners ?? []).length) return await fail();
+        if ((owners ?? []).length) return await fail("owner exists");
       }
       const email = `${inv.role}-${crypto.randomUUID().slice(0, 8)}@staff.annapurna-vijaynagar.in`;
       const { data: created, error: cErr } = await admin.auth.admin.createUser({ email, password: randomSecret(), email_confirm: true, user_metadata: { name: inv.name, role: inv.role } });

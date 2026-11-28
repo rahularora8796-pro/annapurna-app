@@ -465,7 +465,7 @@ function renderOwner(){const L=t(),hi=ui.lang==="hi";
   $("#ownerBox").innerHTML=h}
 function renderLogin(msg){const L=t(),J=L.join;
   $("#loginBox").innerHTML=`<div class="panel" style="max-width:420px;margin:24px auto;text-align:center"><h2>${J.codeLogin}</h2><p class="note">${J.codeLoginNote}</p>${msg?`<p style="color:#a11">${esc(msg)}</p>`:""}
-  <form id="codeForm" style="display:grid;gap:10px;margin-top:10px"><input class="field" id="lgCode" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="${J.code}" style="text-align:center;font-family:var(--h);font-size:24px;letter-spacing:4px;min-height:56px" required>
+  <form id="codeForm" style="display:grid;gap:10px;margin-top:10px"><input class="field" id="lgCode" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" autocorrect="off" maxlength="200" placeholder="${J.code}" style="text-align:center;font-family:var(--h);font-size:24px;letter-spacing:4px;min-height:56px" required>
   <button class="big" type="submit" id="codeBtn">${L.signIn}</button></form>
   ${S.user&&!S.role?`<button class="ghost" type="button" id="logoutBtn2" style="margin-top:10px;width:100%">${L.logout}</button>`:""}
   <p class="note" style="margin-top:12px">${J.stayIn}</p></div>`}
