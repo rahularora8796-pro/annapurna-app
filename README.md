@@ -40,6 +40,13 @@ fbclid / gclid aaye toh source apne aap facebook / google ho jaata hai. Pehla so
 - Owner/Manager rush mein **Pause** kar sakte hain.
 - Har online order usi hisaab mein: sales (Delivery / Takeaway alag dikhte hain), points, customer list. Rider ka kharcha "Delivery / rider" expense mein daalo.
 
+## Attendance (haaziri)
+- Manager, kitchen, waiter: dashboard ke upar **Clock in / Clock out**. Clock in sirf restaurant ke 200 m andar se (location), time server ka. Din mein 2 shift bhi chal jaati hain (lunch + dinner).
+- **Attendance** tab: apne din, ghante, average; **Ask for leave** (leave / sick / half day).
+- Owner + Manager: team table (kaam ke din, ghante, avg/din, leave, half day, weekly off, absent, abhi kaun duty pe), leave approve/reject, naam dabake har din ki list, **Mark a day** (leave / sick / half day / weekly off / absent). CSV.
+- Sirf Owner: clock out bhoolne pe time sudharna, chhooti shift jodna ya hatana (kisne badla, likha rehta hai).
+- Distance Settings mein badlo.
+
 ## Profit & loss (sirf Owner)
 - Owner → **Profit & loss**: Aaj / Kal / 7 din / Is mahine / Pichhle mahine / apni tareekh.
 - Hisaab: menu price pe sales − offer chhoot − points = asli sales; − dealer bills = gross profit; − kharche (rent, salary, bijli, gas, ads…) = **net profit**. Food cost % aur profit margin % bhi.
