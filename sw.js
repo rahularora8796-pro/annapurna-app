@@ -1,9 +1,14 @@
-// Annapurna service worker: makes the app installable and keeps the shell available on weak networks.
-const CACHE="annapurna-v9";
-const SHELL=["./","index.html","app.js?v=13","manifest.json","icon.svg","icon-192.png","vendor/supabase.js","vendor/qrcode.js"];
+// Annapurna service worker: installable app, offline shell, push notifications.
+const CACHE="annapurna-v10";
+const SHELL=["./","index.html","app.js?v=14","manifest.json","icon.svg","icon-192.png","vendor/supabase.js","vendor/qrcode.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-// Network first for our own files (always fresh menu/app), cache as fallback. Never cache Supabase API calls.
+// Network first for our own files, cache as fallback. Supabase calls are never cached.
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);
   if(e.request.method!=="GET"||u.origin!==location.origin)return;
   e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match("index.html"))))});
+// Push: {title, body, url}
+self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(err){d={title:"Annapurna",body:e.data?e.data.text():""}}
+  e.waitUntil(self.registration.showNotification(d.title||"Annapurna",{body:d.body||"",icon:"icon-192.png",badge:"icon-192.png",data:{url:d.url||"./"},tag:d.tag||undefined}))});
+self.addEventListener("notificationclick",e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||"./",self.registration.scope).href;
+  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(ws=>{for(const w of ws){if(w.url.startsWith(self.registration.scope)&&"focus" in w){w.navigate(url);return w.focus()}}return clients.openWindow(url)}))});

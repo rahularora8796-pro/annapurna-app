@@ -40,6 +40,26 @@ fbclid / gclid aaye toh source apne aap facebook / google ho jaata hai. Pehla so
 - Owner/Manager rush mein **Pause** kar sakte hain.
 - Har online order usi hisaab mein: sales (Delivery / Takeaway alag dikhte hain), points, customer list. Rider ka kharcha "Delivery / rider" expense mein daalo.
 
+## Menu editor (Owner + Manager)
+- Owner → **Menu & photos**: **+ Add dish** (naam English/Hindi, category, daam, Jain), **+ Add category** (kaunse kitchen station pe jaaye), har dish pe **Edit** (naam, category, daam, Jain), **Remove from menu** (purane bill ke liye data rehta hai) aur neeche **Bring back**.
+
+## Recipe se stock apne aap (Owner + Manager)
+- Har dish pe **Recipe**: ek plate mein kaunsa maal kitna (stock ki unit mein, jaise 0.03 kg cheese, 1 packet Maggi).
+- Jab bhi bill ya online order pay hota hai, utna stock apne aap ghatta hai (Stock → History mein "Sale").
+- Owner ko har dish ki plate cost aur food cost % dikhti hai.
+
+## Salary (sirf Owner)
+- Owner → **Salary**: har staff ki pagar set karo (mahina / roz / ghanta) aur mahine ki paid chhuttiyan.
+- Attendance se apne aap: kaam ke din, chhutti, kate din, bani hui salary, advance, diya, baaki.
+- Bina haaziri aur bina mark wale din kate gine jaate hain (Attendance mein weekly off / chhutti mark karo).
+- **Give advance**, **Pay salary** (ya bonus) → Profit & loss mein "Salary" kharcha apne aap. **Salary slip** WhatsApp pe.
+
+## Notifications (free push)
+- Customer order/booking ke baad **Turn on notifications** dabata hai (Android Chrome; iPhone pe pehle Add to Home Screen).
+- Apne aap jaati hain: khaana ready, online order confirm, rider nikla, takeaway ready, table booking confirm.
+- Owner → Marketing → **Send a notification**: sabko, chune hue group ko, ya test ke liye ek number pe. Link: home / delivery / takeaway / booking.
+- Server: Supabase Edge Function `push` (key server khud banata hai, `app_secrets` table mein chhupi).
+
 ## Attendance (haaziri)
 - Manager, kitchen, waiter: dashboard ke upar **Clock in / Clock out**. Clock in sirf restaurant ke 200 m andar se (location), time server ka. Din mein 2 shift bhi chal jaati hain (lunch + dinner).
 - **Attendance** tab: apne din, ghante, average; **Ask for leave** (leave / sick / half day).
