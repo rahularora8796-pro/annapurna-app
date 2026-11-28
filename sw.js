@@ -1,6 +1,6 @@
 // Annapurna service worker: installable app, offline shell, push notifications.
-const CACHE="annapurna-v10";
-const SHELL=["./","index.html","app.js?v=14","manifest.json","icon.svg","icon-192.png","vendor/supabase.js","vendor/qrcode.js"];
+const CACHE="annapurna-v11";
+const SHELL=["./","index.html","app.js?v=15","manifest.json","icon.svg","icon-192.png","vendor/supabase.js","vendor/qrcode.js","staff/index.html","staff/manifest.json","staff/icon-192.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // Network first for our own files, cache as fallback. Supabase calls are never cached.

@@ -6,7 +6,7 @@ Pure veg family restaurant & cafe, Metro Tower, Vijay Nagar, Indore.
 - Home / ads landing page (menu, table booking, call, WhatsApp, directions, install app): `https://rahularora8796-pro.github.io/annapurna-app/`
 - Direct booking link (bio, ads, WhatsApp): `https://rahularora8796-pro.github.io/annapurna-app/?book=1`
 - Table QR: Owner → Tables & QR → Print QR cards. Har table ka QR alag aur secret hai (`?t=…`). Purana `?table=4` link ab order nahi leta, taaki koi ghar baithe galat table pe order na kar sake.
-- Staff login (kitchen, floor, owner): `https://rahularora8796-pro.github.io/annapurna-app/#staff`
+- **Staff / Owner app (alag app, customers ko nahi dikhta):** `https://rahularora8796-pro.github.io/annapurna-app/staff/` — sirf code se login, phone pe "Annapurna Staff" naam se install hota hai.
 
 ## Ads ke links (performance marketing)
 Har ad / post ke link mein source aur campaign daalo, taaki Owner → Marketing mein dikhe kaun customer kahan se aaya:
@@ -88,13 +88,13 @@ fbclid / gclid aaye toh source apne aap facebook / google ho jaata hai. Pehla so
 Har ₹100 pe 5 points. 100 points = ₹100 chhoot (100 ke multiple mein), bill pe "Use my points".
 
 ## Pehli baar setup
-1. **Supabase dashboard (ek baar):**
-   - Authentication → Sign In / Providers → Email → **Confirm email: OFF** → Save. (Supabase ka free email sirf 2 mail/ghanta bhejta hai, isliye staff ID bina email ke banti hai.)
-   - Authentication → URL Configuration → Site URL: `https://rahularora8796-pro.github.io/annapurna-app/` aur Redirect URLs mein `https://rahularora8796-pro.github.io/annapurna-app/**` add karo.
-2. **Staff IDs:** `#staff` link kholo → **First time? Create my ID** → apna email, apna naya password, aur joining code. Code wale role ka dashboard khul jaata hai.
-   - Pehle 4 codes (owner, manager, kitchen, waiter) Claude ne chat mein diye hain. Har code ek hi baar chalta hai.
-   - Naye staff ke liye: Owner → Staff → **Make joining code** → WhatsApp pe bhejo.
+1. **Owner:** staff app kholo `…/annapurna-app/staff/` → apna owner code daalo → Log in. Phone pe "Install" / "Add to Home Screen" dabao.
+2. **Staff:** Owner → Staff → naam aur role → **Make joining code** → WhatsApp pe bhejo. Wo staff app kholke code daalte hain, bas. Wahi code unka login hai (naye phone pe bhi).
+   - Code kho jaaye / phone badle: Owner → Staff → **New login code** (purana band).
+   - Staff chhod de: **Remove** (login band, attendance/salary history bachi rehti hai).
+   - Koi email ya password nahi; Supabase mein "Confirm email" switch chhedne ki zaroorat nahi.
 3. Owner → Settings mein phone, WhatsApp, UPI ID daalo. Ads shuru karte waqt Meta Pixel ID aur GA4 ID bhi.
+4. `index.html` badalne ke baad `python3 tools/make_staff_page.py` chalao (staff app ka page usi se banta hai).
 
 ## Customer login (Google / Gmail)
 1. Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID** (Web application).
