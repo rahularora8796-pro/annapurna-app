@@ -125,3 +125,9 @@ Ye rules database mein lagaye gaye hain, sirf screen pe nahi.
 
 ## Menu photos
 Owner/Manager → Menu & photos → har dish pe "Add photo" (phone camera ya gallery). Photo phone pe hi chhoti (WebP) ho kar upload hoti hai, menu fast khulta hai.
+
+### Menu management (owner + manager, staff app → Owner → Menu & photos)
+- Edit dish: photo (add / change / remove), name and description in English and Hindi, section, price, Jain, tags (Bestseller, New, Spicy, Chef's special), available now, move up / down.
+- Edit section: name in English and Hindi, kitchen station (moves its dishes too), move up / down, hide an empty section, show it again.
+- Customers see the description and tags on the menu card and the photo view.
+- Database: migration 016 (desc_en, desc_hi, tags, categories.archived, reorder_menu, set_category_hidden).
