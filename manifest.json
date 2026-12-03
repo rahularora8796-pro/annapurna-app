@@ -3,8 +3,8 @@
   "short_name": "Annapurna",
   "start_url": "./?utm_source=app",
   "display": "standalone",
-  "background_color": "#f7f0e6",
-  "theme_color": "#8a4521",
+  "background_color": "#F7F0E6",
+  "theme_color": "#8A4521",
   "icons": [
     {
       "src": "icon-192.png",
