@@ -893,6 +893,12 @@ $("#langBtn").onclick=()=>{ui.lang=ui.lang==="en"?"hi":"en";try{localStorage.set
 $("#q").oninput=e=>{ui.q=e.target.value;renderMenu()};
 $("#jainOnly").onchange=e=>{ui.jainOnly=e.target.checked;renderMenu()};
 document.addEventListener("error",e=>{const i=e.target;if(!i||i.tagName!=="IMG")return;const card=i.closest(".dish.ph");if(card){card.classList.remove("ph");i.closest(".img").remove();const b=card.querySelector(".dbody");if(b){b.className="";b.style.display="contents"}}else if(i.closest(".sg")){const sp=document.createElement("span");sp.className="noimg";sp.textContent=(i.closest(".sg").textContent||"").trim().slice(0,1);i.replaceWith(sp)}else i.style.visibility="hidden"},true);
+// Logo = home. Customer: back to the home page (a table guest stays on their table menu, so the QR order is never lost). Staff: back to the first screen.
+$("#homeLink").onclick=e=>{e.preventDefault();closeSheet();
+  if(ui.mode==="staff"){if(S.role){ui.view=VIEWS[S.role][0];ui.otab="dash";history.replaceState(null,"",location.pathname+location.search)}renderStaff()}
+  else if(!ui.table&&(ui.online||ui.track)){clearInterval(trackTimer);lastStage="";ui.online="";ui.track="";ui.trackData=null;history.replaceState(null,"",location.pathname);render()}
+  else if(!ui.table&&ui.badQr){ui.badQr=false;history.replaceState(null,"",location.pathname);render()}
+  ui.cat="all";ui.q="";const q=$("#q");if(q)q.value="";if(ui.mode==="guest")renderMenu();window.scrollTo({top:0,behavior:"smooth"})};
 $("#cartbar").onclick=()=>$("#cartcol").scrollIntoView({behavior:"smooth"});
 document.addEventListener("submit",async e=>{if(e.target.id==="codeForm"){e.preventDefault();const code=$("#lgCode").value.trim();if(!code)return;const b=$("#codeBtn");b.disabled=true;ui.codeBusy=true;try{const {data:{session}}=await sb.auth.getSession();if(session)await sb.auth.signOut().catch(()=>{});await codeLogin(code)}catch(err){renderLogin(err.message)}finally{ui.codeBusy=false}return}if(e.target.id!=="loginForm")return;e.preventDefault();
   const {error}=await sb.auth.signInWithPassword({email:$("#lgEmail").value.trim(),password:$("#lgPass").value});if(error)return fail(error)});
