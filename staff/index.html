@@ -150,8 +150,8 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 .dish.ph{padding:0;display:block;overflow:hidden}
 .dish.ph .dbody{padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}
 .img{display:block;border:0;padding:0;width:100%;background:var(--light);cursor:zoom-in}
-.img img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.zoom img{width:100%;border-radius:14px;display:block;margin-bottom:12px}
+.img img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.zoom img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;margin-bottom:12px;background:var(--light)}
 .sugg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
 .sg{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--white);text-align:left;padding:0;cursor:pointer;font:inherit}
 .sg img,.sg .noimg{width:100%;aspect-ratio:1;object-fit:cover;display:block}
@@ -274,6 +274,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=26"></script>
+<script src="../app.js?v=27"></script>
 </body>
 </html>

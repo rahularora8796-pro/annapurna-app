@@ -131,7 +131,7 @@ const dtags=m=>(m.tags||[]).map(k=>`<span class="tag${k==="spicy"?" hot":""}">${
 function dishCard(m,browse){const L=t();const inner=`<h3><span class="veg" title="Veg"></span>${esc(nm(m))}</h3>
     <div><div class="price">${rs(m.price)}</div>${browse?"":`<button class="add" type="button" data-add="${esc(m.id)}">${L.add}</button>`}</div>
     ${ddesc(m)?`<p>${esc(ddesc(m))}</p>`:""}<div class="tags">${dtags(m)}${m.jain===1?`<span class="tag j">${L.jainAv}</span>`:""}${m.pair_item_id?`<span class="tag">${L.combo}</span>`:""}</div>`;
-  return m.image_url?`<article class="dish ph"><button class="img" type="button" data-zoom="${esc(m.id)}" aria-label="${esc(nm(m))}"><img src="${esc(m.image_url)}" alt="${esc(nm(m))}" loading="lazy" decoding="async" width="400" height="300"></button><div class="dbody">${inner}</div></article>`:`<article class="dish">${inner}</article>`}
+  return m.image_url?`<article class="dish ph"><button class="img" type="button" data-zoom="${esc(m.id)}" aria-label="${esc(nm(m))}"><img src="${esc(m.image_url)}" alt="${esc(nm(m))}" loading="lazy" decoding="async" width="800" height="450"></button><div class="dbody">${inner}</div></article>`:`<article class="dish">${inner}</article>`}
 function zoomSheet(id){const m=byId(id),L=t();if(!m)return;openSheet(`<div class="zoom"><img src="${esc(m.image_url)}" alt="${esc(nm(m))}"></div><h2>${esc(nm(m))}</h2><p class="price" style="text-align:left;font-size:20px;margin:4px 0 8px">${rs(m.price)}</p>${ddesc(m)?`<p style="margin:0 0 10px;color:var(--soft)">${esc(ddesc(m))}</p>`:""}<div class="tags" style="margin-bottom:12px">${dtags(m)}${m.jain===1?`<span class="tag j">${L.jainAv}</span>`:""}</div>${canOrder()?`<button class="big" type="button" id="zAdd">${L.add} · ${rs(m.price)}</button>`:`<p class="note">${L.browseNote}</p>`}`);
   if($("#zAdd"))$("#zAdd").onclick=()=>{closeSheet();askAdd(id)};track("ViewContent",{content_ids:[id],content_type:"product",value:m.price,currency:"INR"})}
 /* smart add-ons: what people actually order together, else simple pairing rules */
@@ -168,7 +168,7 @@ function renderCart(){if(ui.online){$("#cartbar").style.display="";return render
     <div class="stlab"><span>${L.steps[SI[o.status]]}</span><span>${rs(o.subtotal)}</span></div></div>`).join("")+`<p class="note" style="margin-top:10px">${L.more(rs(billSub))}</p>`;
   $("#cartcol").innerHTML=h+`</div>`;
   $("#cbL").textContent=cnt?`${L.items(cnt)} · ${rs(sub)}`:mine.length?`${L.running} · ${L.steps[SI[mine[mine.length-1].status]]}`:L.cartEmpty;
-  $("#cbR").textContent=cnt||mine.length?L.view:""}
+  $("#cbR").textContent=cnt||mine.length?L.view:"";$("#cartbar").style.display=cnt||mine.length?"":"none"}
 let lastReady=new Set();
 async function loadStatus(){if(!ui.table)return;try{const s=await rpc("guest_table_status",{p_table:ui.tok});
   s.orders=(s&&s.orders)||[];const ready=new Set(s.orders.filter(o=>o.status==="ready").map(o=>o.id));for(const id of ready)if(!lastReady.has(id)){toast(t().tReady);break}lastReady=ready;
@@ -280,7 +280,7 @@ function renderCartOnline(){const L=t(),O=L.on,sub=sum(ui.cart),cnt=ui.cart.redu
     h+=`<div class="sum"><span>${L.subt}</span><span class="num">${rs(sub)}</span>${ui.online==="delivery"?`<span>${O.fee}</span><span class="num">${fee?rs(fee):O.free}</span>`:""}<b>${L.total}</b><b class="num">${rs(sub+fee)}</b></div>
     ${need?`<p class="note" style="color:#a11">${O.minMore(rs(need),rs(SET.min_order))}</p>`:fee&&ui.online==="delivery"?`<p class="note">${O.freeMore(rs(+SET.free_delivery_above-sub))}</p>`:""}
     <button class="big" type="button" id="coBtn"${need?" disabled":""}>${O.checkout} · ${rs(sub+fee)}</button>`}
-  $("#cartcol").innerHTML=h+`</div>`;$("#cbL").textContent=cnt?`${L.items(cnt)} · ${rs(sub+fee)}`:L.cartEmpty;$("#cbR").textContent=cnt?O.checkout:""}
+  $("#cartcol").innerHTML=h+`</div>`;$("#cbL").textContent=cnt?`${L.items(cnt)} · ${rs(sub+fee)}`:L.cartEmpty;$("#cbR").textContent=cnt?O.checkout:"";$("#cartbar").style.display=cnt?"":"none"}
 function checkoutSheet(){const L=t(),O=L.on,del=ui.online==="delivery",sub=sum(ui.cart),fee=feeFor(sub);
   openSheet(`<h2>${del?O.delivery:O.takeaway}</h2><div style="display:grid;gap:8px;margin-top:8px">${custFields()}
   ${del?`<div class="panel" style="padding:12px"><button class="ghost" type="button" id="locBtn" style="width:100%">📍 ${O.useLoc}</button><p class="note" id="locMsg" style="margin:6px 0 0">${ui.loc?esc(O.locOk(ui.loc.km)):O.locWhy}</p></div>
@@ -892,6 +892,7 @@ function render(){const L=t();document.documentElement.lang=ui.lang;$("#sub").te
 $("#langBtn").onclick=()=>{ui.lang=ui.lang==="en"?"hi":"en";try{localStorage.setItem("annapurna-lang",ui.lang)}catch(e){}render()};
 $("#q").oninput=e=>{ui.q=e.target.value;renderMenu()};
 $("#jainOnly").onchange=e=>{ui.jainOnly=e.target.checked;renderMenu()};
+document.addEventListener("error",e=>{const i=e.target;if(!i||i.tagName!=="IMG")return;const card=i.closest(".dish.ph");if(card){card.classList.remove("ph");i.closest(".img").remove();const b=card.querySelector(".dbody");if(b){b.className="";b.style.display="contents"}}else if(i.closest(".sg")){const sp=document.createElement("span");sp.className="noimg";sp.textContent=(i.closest(".sg").textContent||"").trim().slice(0,1);i.replaceWith(sp)}else i.style.visibility="hidden"},true);
 $("#cartbar").onclick=()=>$("#cartcol").scrollIntoView({behavior:"smooth"});
 document.addEventListener("submit",async e=>{if(e.target.id==="codeForm"){e.preventDefault();const code=$("#lgCode").value.trim();if(!code)return;const b=$("#codeBtn");b.disabled=true;ui.codeBusy=true;try{const {data:{session}}=await sb.auth.getSession();if(session)await sb.auth.signOut().catch(()=>{});await codeLogin(code)}catch(err){renderLogin(err.message)}finally{ui.codeBusy=false}return}if(e.target.id!=="loginForm")return;e.preventDefault();
   const {error}=await sb.auth.signInWithPassword({email:$("#lgEmail").value.trim(),password:$("#lgPass").value});if(error)return fail(error)});
