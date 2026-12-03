@@ -6,7 +6,8 @@ import { decode, Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
-const ALLOWED = "https://elevenlabsusercontent.com/";
+// Photos come from the image generator or from the repo's photo-inbox folder (photos the owner sends).
+const ALLOWED = ["https://elevenlabsusercontent.com/", "https://raw.githubusercontent.com/rahularora8796-pro/annapurna-app/"];
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
@@ -14,22 +15,30 @@ Deno.serve(async (req) => {
   const { data: sec } = await admin.from("app_secrets").select("value").eq("name", "photo_import_key").maybeSingle();
   if (!sec?.value || key !== sec.value) return json({ error: "forbidden" }, 403);
 
-  let body: { items?: { id: string; url: string }[] };
+  // Each item gives either a url (generated photo) or b64 (a photo the owner sent, already JPEG).
+  let body: { dry?: boolean; items?: { id: string; url?: string; b64?: string }[] };
   try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const items = (body.items || []).slice(0, 6);
   const out: Record<string, string> = {};
   for (const it of items) {
     try {
       if (!it?.id || !/^[a-z0-9_-]{1,40}$/i.test(it.id)) { out[it?.id ?? "?"] = "bad id"; continue; }
-      if (!it.url?.startsWith(ALLOWED)) { out[it.id] = "url not allowed"; continue; }
       const { data: dish } = await admin.from("menu_items").select("id").eq("id", it.id).maybeSingle();
       if (!dish) { out[it.id] = "no such dish"; continue; }
-      const r = await fetch(it.url);
-      if (!r.ok) { out[it.id] = "download " + r.status; continue; }
-      const raw = new Uint8Array(await r.arrayBuffer());
+      let raw: Uint8Array;
+      if (it.b64) {
+        if (it.b64.length > 4_000_000) { out[it.id] = "too big"; continue; }
+        raw = Uint8Array.from(atob(it.b64), (c) => c.charCodeAt(0));
+      } else {
+        if (!ALLOWED.some((a) => it.url?.startsWith(a))) { out[it.id] = "url not allowed"; continue; }
+        const r = await fetch(it.url);
+        if (!r.ok) { out[it.id] = "download " + r.status; continue; }
+        raw = new Uint8Array(await r.arrayBuffer());
+      }
       const img = await decode(raw) as Image;
       if (img.width > 800) img.resize(800, Image.RESIZE_AUTO);
       const jpg = await img.encodeJPEG(80);
+      if (body.dry) { out[it.id] = `dry ${img.width}x${img.height} ${jpg.length}`; continue; }
       const path = `dish/${it.id}-${Date.now()}.jpg`;
       const up = await admin.storage.from("menu").upload(path, jpg, { contentType: "image/jpeg", cacheControl: "31536000", upsert: true });
       if (up.error) { out[it.id] = "upload " + up.error.message; continue; }
