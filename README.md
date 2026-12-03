@@ -131,3 +131,9 @@ Owner/Manager → Menu & photos → har dish pe "Add photo" (phone camera ya gal
 - Edit section: name in English and Hindi, kitchen station (moves its dishes too), move up / down, hide an empty section, show it again.
 - Customers see the description and tags on the menu card and the photo view.
 - Database: migration 016 (desc_en, desc_hi, tags, categories.archived, reorder_menu, set_category_hidden).
+
+### Auto Hindi (type English only)
+- Dish and section names are written in Hindi letters as they sound ("Paneer Tikka Sandwich" -> "पनीर टिक्का सैंडविच"), from a food word list plus what the current menu already uses. It updates as you type and again when the English changes.
+- Descriptions and offer titles are translated when you save, by the `translate` edge function (MyMemory, free; owner/manager only; results cached in `translations`). Optional secret `MYMEMORY_EMAIL` raises the free daily limit.
+- The Hindi fields sit in a closed box in the edit sheet; open it only to correct something. A field you edit by hand is never overwritten.
+- Migration 017: translations table, offers.title_hi, bill preview returns offer_title_hi.
