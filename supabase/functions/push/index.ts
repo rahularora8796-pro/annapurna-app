@@ -1,6 +1,6 @@
 // Annapurna push notifications.
 // action "key": returns the public key the browser needs to subscribe.
-// action "staff": called by the database (x-push-key) for a new order / table call / online order; rings staff phones.
+// action "staff": called by the database (x-push-key) for a new order or table call; rings staff phones.
 // action "send": staff send order updates to one order's customer (order_id / online_id / booking phone);
 //                only the owner can send offers to everyone or to a group of phone numbers.
 // The VAPID key pair is created here on first use and kept in public.app_secrets (no API access).
@@ -41,8 +41,8 @@ async function ready() {
 
 const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
-// Staff alert: who hears what. Kitchen also hears online orders, because they reach the kitchen as orders once accepted.
-const ROLES: Record<string, string[]> = { order: ["owner", "manager", "kitchen", "waiter"], call: ["owner", "manager", "waiter"], online: ["owner", "manager", "waiter"] };
+// Staff alert: who hears what.
+const ROLES: Record<string, string[]> = { order: ["owner", "manager", "kitchen", "waiter"], call: ["owner", "manager", "waiter"] };
 const CALL: Record<string, string> = { waiter: "calls the waiter", paani: "wants water", bill: "will pay cash at the counter", upi: "paid online, please check" };
 // deno-lint-ignore no-explicit-any
 async function staffAlert(req: Request, b: any) {
@@ -57,9 +57,8 @@ async function staffAlert(req: Request, b: any) {
     else { title = `New order · Table ${clean(b.table_no, 10)}`; text = [`Round ${clean(b.round, 4)}`, clean(b.name, 40)].filter(Boolean).join(" · "); tag = "o" + b.id; url = "./staff/#kitchen"; }
   } else if (kind === "call") {
     title = `Table ${clean(b.table_no, 10)} ${CALL[String(b.call)] || "needs you"}`; text = b.amount ? `₹${clean(b.amount, 8)}` : ""; tag = "c" + b.id; url = "./staff/#floor";
-  } else {
-    title = `New ${b.okind === "takeaway" ? "takeaway" : "delivery"} order #${clean(b.id, 10)}`; text = [clean(b.name, 40), b.amount ? `₹${clean(b.amount, 8)}` : ""].filter(Boolean).join(" · "); tag = "n" + b.id; url = "./staff/#online";
   }
+
   const { data: staff } = await admin.from("staff").select("user_id").eq("active", true).in("role", roles);
   const ids = (staff ?? []).map((x) => x.user_id);
   if (!ids.length) return json({ sent: 0 });

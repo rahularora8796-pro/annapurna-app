@@ -26,7 +26,7 @@ $$;
 revoke all on function public.save_staff_push(text,text,text), public.remove_staff_push(text) from public, anon;
 grant execute on function public.save_staff_push(text,text,text), public.remove_staff_push(text) to authenticated;
 
-insert into public.app_secrets(name, value) select 'push_key', encode(gen_random_bytes(24), 'hex')
+insert into public.app_secrets(name, value) select 'push_key', encode(extensions.gen_random_bytes(24), 'hex')
 where not exists (select 1 from public.app_secrets where name = 'push_key');
 
 -- one small call to the push function; never blocks or breaks the order itself
@@ -37,6 +37,7 @@ begin
     url := 'https://rndhuavcicbchteshmgz.supabase.co/functions/v1/push',
     body := jsonb_build_object('action','staff') || p,
     headers := jsonb_build_object('Content-Type','application/json',
+      'Authorization','Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuZGh1YXZjaWNiY2h0ZXNobWd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTIzNjgsImV4cCI6MjExMTI4ODM2OH0.552MhxJ8e8yn_wK7Xz61NPr6OL9Z6MQ0fFQGK5nEVWw',
       'x-push-key',(select value from public.app_secrets where name = 'push_key')),
     timeout_milliseconds := 5000);
 exception when others then null;
@@ -57,16 +58,9 @@ begin
   perform public.staff_alert(jsonb_build_object('kind','call','id',new.id,'table_no',new.table_no,'call',new.kind,'amount',new.amount));
   return new;
 end $$;
-create or replace function public.trg_staff_alert_online() returns trigger
-language plpgsql security definer set search_path = '' as $$
-begin
-  perform public.staff_alert(jsonb_build_object('kind','online','id',new.id,'okind',new.kind,'name',new.name,'amount',new.total));
-  return new;
-end $$;
-revoke all on function public.trg_staff_alert_order(), public.trg_staff_alert_call(), public.trg_staff_alert_online() from public, anon, authenticated;
+revoke all on function public.trg_staff_alert_order(), public.trg_staff_alert_call() from public, anon, authenticated;
 drop trigger if exists staff_alert_order on public.orders;
 create trigger staff_alert_order after insert on public.orders for each row execute function public.trg_staff_alert_order();
 drop trigger if exists staff_alert_call on public.calls;
 create trigger staff_alert_call after insert on public.calls for each row execute function public.trg_staff_alert_call();
-drop trigger if exists staff_alert_online on public.online_orders;
-create trigger staff_alert_online after insert on public.online_orders for each row execute function public.trg_staff_alert_online();
+
