@@ -1,5 +1,6 @@
 // Annapurna push notifications.
 // action "key": returns the public key the browser needs to subscribe.
+// action "staff": called by the database (x-push-key) for a new order / table call / online order; rings staff phones.
 // action "send": staff send order updates to one order's customer (order_id / online_id / booking phone);
 //                only the owner can send offers to everyone or to a group of phone numbers.
 // The VAPID key pair is created here on first use and kept in public.app_secrets (no API access).
@@ -40,12 +41,46 @@ async function ready() {
 
 const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
+// Staff alert: who hears what. Kitchen also hears online orders, because they reach the kitchen as orders once accepted.
+const ROLES: Record<string, string[]> = { order: ["owner", "manager", "kitchen", "waiter"], call: ["owner", "manager", "waiter"], online: ["owner", "manager", "waiter"] };
+const CALL: Record<string, string> = { waiter: "calls the waiter", paani: "wants water", bill: "will pay cash at the counter", upi: "paid online, please check" };
+// deno-lint-ignore no-explicit-any
+async function staffAlert(req: Request, b: any) {
+  const { data: sec } = await admin.from("app_secrets").select("value").eq("name", "push_key").maybeSingle();
+  if (!sec?.value || req.headers.get("x-push-key") !== sec.value) return json({ error: "forbidden" }, 403);
+  const kind = String(b.kind || "");
+  const roles = ROLES[kind];
+  if (!roles) return json({ error: "Unknown kind" }, 400);
+  let title = "Annapurna", text = "", url = "./staff/", tag = "";
+  if (kind === "order") {
+    if (b.online_id) { title = `Online order #${clean(b.online_id, 10)} to cook`; text = clean(b.name, 40); tag = "o" + b.id; url = "./staff/#kitchen"; }
+    else { title = `New order · Table ${clean(b.table_no, 10)}`; text = [`Round ${clean(b.round, 4)}`, clean(b.name, 40)].filter(Boolean).join(" · "); tag = "o" + b.id; url = "./staff/#kitchen"; }
+  } else if (kind === "call") {
+    title = `Table ${clean(b.table_no, 10)} ${CALL[String(b.call)] || "needs you"}`; text = b.amount ? `₹${clean(b.amount, 8)}` : ""; tag = "c" + b.id; url = "./staff/#floor";
+  } else {
+    title = `New ${b.okind === "takeaway" ? "takeaway" : "delivery"} order #${clean(b.id, 10)}`; text = [clean(b.name, 40), b.amount ? `₹${clean(b.amount, 8)}` : ""].filter(Boolean).join(" · "); tag = "n" + b.id; url = "./staff/#online";
+  }
+  const { data: staff } = await admin.from("staff").select("user_id").eq("active", true).in("role", roles);
+  const ids = (staff ?? []).map((x) => x.user_id);
+  if (!ids.length) return json({ sent: 0 });
+  const { data: subs } = await admin.from("staff_push_subs").select("id,endpoint,p256dh,auth").in("user_id", ids).limit(500);
+  const payload = JSON.stringify({ title, body: text, url, tag, staff: true });
+  let sent = 0, failed = 0; const gone: number[] = [];
+  await Promise.all((subs ?? []).map(async (s) => {
+    try { await appServer!.subscribe({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }).pushTextMessage(payload, { urgency: webpush.Urgency.High, ttl: 600 }); sent++; }
+    catch (e) { failed++; if (e instanceof webpush.PushMessageError && (e.isGone() || e.response.status === 404)) gone.push(s.id); }
+  }));
+  if (gone.length) await admin.from("staff_push_subs").delete().in("id", gone);
+  return json({ sent, failed, removed: gone.length });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     await ready();
     const body = await req.json().catch(() => ({}));
     if (body.action === "key") return json({ key: publicKey });
+    if (body.action === "staff") return await staffAlert(req, body);
     if (body.action !== "send") return json({ error: "Unknown action" }, 400);
 
     const userClient = createClient(SB_URL, ANON, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } }, auth: { persistSession: false } });

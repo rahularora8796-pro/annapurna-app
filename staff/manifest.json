@@ -1,7 +1,7 @@
 {
  "name": "Annapurna Staff",
  "short_name": "AP Staff",
- "description": "Annapurna staff and owner app: kitchen, floor, online orders, attendance and owner dashboard.",
+ "description": "Annapurna staff and owner app: kitchen, floor, attendance and owner dashboard.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -38,5 +38,6 @@
    "type": "image/svg+xml",
    "purpose": "any"
   }
- ]
+ ],
+ "id": "annapurna-staff"
 }

@@ -107,6 +107,7 @@ textarea.field{resize:vertical;font:inherit;line-height:1.4}
 .shx{border:0;background:none;color:var(--maroon);font-family:var(--h);font-weight:600;font-size:16px;min-height:44px;display:inline-flex;align-items:center;gap:4px;padding:0 8px;cursor:pointer}.shx .ic{width:22px;height:22px;stroke-width:2.4}
 .sheet{overscroll-behavior:contain;touch-action:none}.sheet>div{max-height:88vh;max-height:88dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 body.lock{position:fixed;left:0;right:0;overflow:hidden}
+.inst{max-width:1240px;margin:0 auto 12px}.instin{display:flex;align-items:center;gap:10px;background:var(--light);border:2px solid var(--maroon);border-radius:16px;padding:10px 12px}.instin img{width:42px;height:42px;border-radius:10px;flex:none}.instin span{flex:1;min-width:0;line-height:1.3}.instin b{display:block;color:var(--ink);font-family:var(--h);font-size:15px}.instin small{color:var(--soft);font-size:13px}.instin .big{width:auto;min-height:44px;padding:0 16px;flex:none}.instx{border:0;background:none;color:var(--soft);font-size:26px;line-height:1;min-width:36px;min-height:44px;cursor:pointer;flex:none}
 .sheet.on~.sndbar,body:has(.sheet.on) .sndbar{display:none}
 button.tbl{font:inherit;color:inherit;text-align:center;cursor:pointer;width:100%}.ticket .tno{font-size:20px;color:var(--maroon)}
 .sndbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;min-height:54px;border:0;border-radius:14px;background:var(--maroon);color:var(--white);font-family:var(--h);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -154,7 +155,7 @@ button.tbl{font:inherit;color:inherit;text-align:center;cursor:pointer;width:100
 @media(prefers-reduced-motion:no-preference){.toast.on{animation:up .25s ease}@keyframes up{from{transform:translate(-50%,10px);opacity:0}}}
 .qr{width:auto;height:auto;text-align:center}.qr svg{width:200px;height:200px}
 button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
-#staffTabs button#logoutBtn{color:#EFE3D7}
+#staffTabs button#logoutBtn{color:#EFE3D7;margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px}#staffTabs button#logoutBtn .ic{width:20px;height:20px}
 .link{border:0;background:none;color:var(--maroon);font:inherit;font-weight:600;text-decoration:underline;padding:0;cursor:pointer}
 .hero a.pill{color:var(--maroon)}
 .dish.ph{padding:0;display:block;overflow:hidden}
@@ -253,6 +254,7 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
   <nav class="modes" role="tablist" aria-label="Staff sections" id="staffTabs"></nav>
 </header>
 <main>
+  <div class="inst" id="instBar" hidden></div>
   <div id="guestBox">
     <div id="home" style="display:none"></div>
     <div id="track" style="display:none"></div>
@@ -285,6 +287,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=33"></script>
+<script src="../app.js?v=35"></script>
 </body>
 </html>
