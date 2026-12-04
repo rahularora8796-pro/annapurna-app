@@ -102,6 +102,8 @@ textarea.field{resize:vertical;font:inherit;line-height:1.4}
 .opt input{width:20px;height:20px;accent-color:var(--maroon)}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:20;width:max-content;max-width:calc(100% - 24px)}
 .toast.on{display:flex}
+.sheet.on~.sndbar,body:has(.sheet.on) .sndbar{display:none}
+button.tbl{font:inherit;color:inherit;text-align:center;cursor:pointer;width:100%}.ticket .tno{font-size:20px;color:var(--maroon)}
 .sndbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;min-height:54px;border:0;border-radius:14px;background:var(--maroon);color:var(--white);font-family:var(--h);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:inline-block}.ic.f{fill:currentColor;stroke:none}
 .toast button{border:0;background:var(--light);color:var(--ink);border-radius:8px;padding:6px 10px;font-weight:600}
@@ -277,6 +279,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=31"></script>
+<script src="../app.js?v=32"></script>
 </body>
 </html>
