@@ -1,15 +1,18 @@
 // Annapurna: copy a generated dish photo into the "menu" storage bucket and put it on the dish.
-// Called only from the database (pg_net) with a private key kept in public.app_secrets ('photo_import_key').
+// Called with a private key kept in public.app_secrets ('photo_import_key'): from the database (pg_net), or from a
+// browser tab while photos are being moved in (the key is rotated afterwards).
 // Shrinks each photo to 800 px wide JPEG so the menu stays fast on 4G.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { decode, Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-import-key", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
 // Photos come from the image generator or from the repo's photo-inbox folder (photos the owner sends).
 const ALLOWED = ["https://elevenlabsusercontent.com/", "https://raw.githubusercontent.com/rahularora8796-pro/annapurna-app/"];
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   const key = req.headers.get("x-import-key") || "";
   const { data: sec } = await admin.from("app_secrets").select("value").eq("name", "photo_import_key").maybeSingle();

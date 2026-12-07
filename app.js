@@ -140,7 +140,7 @@ function dishCard(m,browse){const L=t();const inner=`<h3><span class="veg" title
 function zoomSheet(id){const m=byId(id),L=t();if(!m)return;openSheet(`<div class="zoom"><img src="${esc(m.image_url)}" alt="${esc(nm(m))}"></div><h2>${esc(nm(m))}</h2><p class="price" style="text-align:left;font-size:20px;margin:4px 0 8px">${rs(m.price)}</p>${ddesc(m)?`<p style="margin:0 0 10px;color:var(--soft)">${esc(ddesc(m))}</p>`:""}<div class="tags" style="margin-bottom:12px">${dtags(m)}${m.jain===1?`<span class="tag j">${L.jainAv}</span>`:""}</div>${canOrder()?`<button class="big" type="button" id="zAdd">${L.add} · ${rs(m.price)}</button>`:`<p class="note">${L.browseNote}</p>`}`);
   if($("#zAdd"))$("#zAdd").onclick=()=>{closeSheet();askAdd(id)};track("ViewContent",{content_ids:[id],content_type:"product",value:m.price,currency:"INR"})}
 /* smart add-ons: what people actually order together, else simple pairing rules */
-const BEV=["cold","shakes","mocktail","icetea","hotbev"],FOOD=["sandwich","pizza","bread","maggi","fries","chinese"];
+const BEV=["cold","shakes","mocktail","icetea","hotbev"],FOOD=["sandwich","pizza","bread","maggi","fries","chinese","roti","dal","sabzi","paneer","rice","sides","thali"];
 function suggestions(){if(!ui.cart.length)return[];const inCart=new Set(ui.cart.map(c=>c.id)),cats=new Set(ui.cart.map(c=>byId(c.id)?.category_id));const out=[],add=id=>{const m=byId(id);if(m&&m.available&&!m.archived&&!inCart.has(id)&&!out.includes(id))out.push(id)};
   ui.cart.forEach(c=>(PAIRS[c.id]||[]).forEach(add));
   const best=cat=>MENU.filter(m=>m.category_id===cat&&m.available&&!m.archived).sort((a,b)=>(b.image_url?1:0)-(a.image_url?1:0)||a.sort-b.sort)[0]?.id;
@@ -149,6 +149,7 @@ function suggestions(){if(!ui.cart.length)return[];const inCart=new Set(ui.cart.
   if(hasBev&&!hasFood)["fries","bread","sandwich"].forEach(c=>add(best(c)));
   if(hasFood&&hasBev&&!cats.has("dessert"))add(best("dessert"));
   if(cats.has("maggi")||cats.has("sandwich"))add(best("fries"));
+  if(["dal","sabzi","paneer"].some(c=>cats.has(c))){if(!cats.has("roti")&&!cats.has("rice"))add(best("roti"));if(!cats.has("sides"))add(best("sides"))}
   return out.slice(0,3)}
 function addToCart(id,jain,dealFrom){const m=byId(id),L=t();if(!m)return;const src=dealFrom?byId(dealFrom):null;const price=src?src.pair_price:m.price;
   const key=id+(jain?"-j":"")+(src?"-d":"");const ex=ui.cart.find(c=>c.key===key);if(ex)ex.qty++;else ui.cart.push({key,id,qty:1,price,jain:!!jain,dealFrom:src?src.id:null});renderCart();
