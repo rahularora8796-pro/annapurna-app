@@ -145,11 +145,11 @@ function suggestions(){if(!ui.cart.length)return[];const inCart=new Set(ui.cart.
   ui.cart.forEach(c=>(PAIRS[c.id]||[]).forEach(add));
   const best=cat=>MENU.filter(m=>m.category_id===cat&&m.available&&!m.archived).sort((a,b)=>(b.image_url?1:0)-(a.image_url?1:0)||a.sort-b.sort)[0]?.id;
   const hasBev=[...cats].some(c=>BEV.includes(c)),hasFood=[...cats].some(c=>FOOD.includes(c));
+  if(["dal","sabzi","paneer"].some(c=>cats.has(c))){if(!cats.has("roti")&&!cats.has("rice"))add(best("roti"));if(!cats.has("sides"))add(best("sides"))}
   if(hasFood&&!hasBev){add(MENU.find(m=>/^cold coffee$/i.test(m.name_en)&&m.available&&!m.archived)?.id);["shakes","mocktail","hotbev"].forEach(c=>add(best(c)))}
   if(hasBev&&!hasFood)["fries","bread","sandwich"].forEach(c=>add(best(c)));
   if(hasFood&&hasBev&&!cats.has("dessert"))add(best("dessert"));
   if(cats.has("maggi")||cats.has("sandwich"))add(best("fries"));
-  if(["dal","sabzi","paneer"].some(c=>cats.has(c))){if(!cats.has("roti")&&!cats.has("rice"))add(best("roti"));if(!cats.has("sides"))add(best("sides"))}
   return out.slice(0,3)}
 function addToCart(id,jain,dealFrom){const m=byId(id),L=t();if(!m)return;const src=dealFrom?byId(dealFrom):null;const price=src?src.pair_price:m.price;
   const key=id+(jain?"-j":"")+(src?"-d":"");const ex=ui.cart.find(c=>c.key===key);if(ex)ex.qty++;else ui.cart.push({key,id,qty:1,price,jain:!!jain,dealFrom:src?src.id:null});renderCart();
