@@ -192,6 +192,66 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 @media print{header.top,.chips,.noprint,#toast{display:none!important}body,main{background:none;padding:0;margin:0}.panel{border:0;padding:0}.qrcards{grid-template-columns:repeat(2,1fr);gap:20px}.qrcard{page-break-inside:avoid}}
 .tableTag{background:var(--white);color:var(--maroon);border-radius:999px;padding:8px 14px;font-family:var(--h);font-weight:600;font-size:14px}
 
+/* drinks showcase: big glass, flavour word, ingredients behind and in front, colours per flavour */
+.ds{margin:0 0 18px}.ds[hidden]{display:none}
+.dsHead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:0 0 10px}
+.dsHead h2{font-size:clamp(22px,3vw,30px);color:var(--maroon)}.dsHead .note{margin:2px 0 0}
+.dsFull{text-decoration:none;white-space:nowrap;min-height:44px;color:var(--maroon);border:2px solid var(--maroon);background:var(--white);font-weight:600}
+.dsWrap{display:grid;border-radius:22px;overflow:hidden;background:var(--white);border:1px solid var(--line);outline-offset:3px}
+.dsWrap:focus-visible{outline:3px solid var(--maroon)}
+.dsStage{position:relative;height:clamp(360px,96vw,440px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;isolation:isolate}
+.dsBg{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}.dsBg.on{opacity:1}
+.dsSlide{position:absolute;inset:0;transition:opacity .45s ease}
+.dsSlide.enter,.dsSlide.leave{opacity:0}.dsSlide.leave{pointer-events:none}
+.dsSlide>*{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.dsWord{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--h);font-weight:700;line-height:.9;letter-spacing:-.02em;white-space:nowrap;z-index:2;pointer-events:none}
+.dsDisc{position:absolute;left:50%;top:50%;width:min(62%,280px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);z-index:1;filter:brightness(1.06)}
+.dsShadow{position:absolute;left:50%;bottom:7%;width:min(40%,190px);height:22px;border-radius:50%;transform:translateX(-50%);filter:blur(6px) brightness(.8);z-index:1}
+.dsGlass{position:absolute;left:50%;bottom:8%;height:84%;transform:translateX(-50%);border:0;padding:0;background:none;cursor:zoom-in;z-index:3;display:flex;align-items:flex-end;justify-content:center}
+.dsGlass img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(0 14px 16px rgba(51,25,12,.28));-webkit-user-drag:none}
+.dsGlass:focus-visible{outline:3px solid var(--white);outline-offset:4px;border-radius:12px}
+.ing{position:absolute;width:calc(var(--s)*1px);height:calc(var(--s)*1px);margin:calc(var(--s)*-.5px) 0 0 calc(var(--s)*-.5px);pointer-events:none}
+.ing.b{z-index:2;filter:blur(1.2px) saturate(.9)}.ing.f{z-index:4;filter:drop-shadow(0 8px 8px rgba(51,25,12,.22))}
+.ing>span{display:block;width:100%;height:100%;transform:rotate(var(--r))}.ing svg{width:100%;height:100%;display:block}
+@media(min-width:480px){.ing{width:calc(var(--s)*1.25px);height:calc(var(--s)*1.25px);margin:calc(var(--s)*-.625px) 0 0 calc(var(--s)*-.625px)}}
+/* entering / leaving: each layer travels a different distance, so the scene has depth */
+.dsSlide.enter .dsWord,.dsSlide.leave .dsWord{transform:translate(calc(-50% + var(--dx)*18%),-50%)}
+.dsSlide.leave .dsWord{transform:translate(calc(-50% - var(--dx)*18%),-50%)}
+.dsSlide.enter .dsGlass{transform:translateX(calc(-50% + var(--dx)*60%)) rotate(calc(var(--dx)*8deg)) scale(.92)}
+.dsSlide.leave .dsGlass{transform:translateX(calc(-50% - var(--dx)*60%)) rotate(calc(var(--dx)*-8deg)) scale(.92)}
+.dsSlide.enter .ing.b{transform:translateX(calc(var(--dx)*60px))}.dsSlide.leave .ing.b{transform:translateX(calc(var(--dx)*-60px))}
+.dsSlide.enter .ing.f{transform:translateX(calc(var(--dx)*170px)) scale(.6)}.dsSlide.leave .ing.f{transform:translateX(calc(var(--dx)*-170px)) scale(.6)}
+.ing{transition-delay:calc(var(--k)*40ms)}
+@media(prefers-reduced-motion:no-preference){
+ .ing>span{animation:dsBob calc(4.2s + var(--k)*.7s) ease-in-out infinite alternate}
+ .ing.f>span{animation-duration:calc(3.4s + var(--k)*.6s)}
+ .dsGlass img{animation:dsFloat 5s ease-in-out infinite alternate}
+ .dsName.pop{animation:dsPop .45s ease}
+ @keyframes dsBob{from{transform:translateY(-7px) rotate(var(--r))}to{transform:translateY(9px) rotate(calc(var(--r) + 12deg))}}
+ @keyframes dsFloat{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+ @keyframes dsPop{from{transform:translateY(8px);opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){.dsSlide>*,.ing{transition:none!important}.dsSlide{transition:opacity .2s linear}.dsBg{transition:opacity .2s linear}}
+.dsCard{padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.dsEye{margin:0;font-size:13px;color:var(--soft);font-weight:500}
+.dsName{margin:0;font-size:clamp(22px,3vw,30px);color:var(--ink);line-height:1.15}
+.dsPrice{margin:0;font-family:var(--h);font-weight:600;font-size:22px;color:var(--maroon);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dsPrice .tag{font-size:12px}
+.dsDesc{margin:0;color:var(--soft)}
+.dsAct{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
+.dsAct .big{width:auto;flex:1 1 12em;margin:0}.dsAct .pill{min-height:48px;padding:0 18px;border:2px solid var(--maroon);background:var(--white);color:var(--maroon);font-weight:600}.dsScan{margin:0;flex:1 1 100%}
+.dsNav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;margin-top:6px}
+.dsArrow{width:44px;height:44px;border-radius:50%;border:2px solid var(--maroon);background:var(--white);color:var(--maroon);display:grid;place-items:center;cursor:pointer;padding:0}
+.dsArrow .ic{width:22px;height:22px}.dsArrow.nx .ic{transform:scaleX(-1)}
+.dsArrow:hover{background:var(--maroon);color:var(--white)}
+.dsThumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px;scroll-padding:0 8px;-webkit-overflow-scrolling:touch}
+.dsThumbs::-webkit-scrollbar{display:none}
+.dsThumbs button{flex:none;width:52px;height:64px;border-radius:14px;border:2px solid var(--line);padding:4px 0 0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.dsThumbs button[aria-current]{border-color:var(--maroon);box-shadow:0 0 0 2px var(--maroon)}
+.dsThumbs img{height:56px;width:auto;display:block}
+.dsSr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(min-width:860px){.dsWrap{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr)}.dsStage{height:470px}.dsCard{padding:26px;align-content:center}}
+
 /* phone fixes: tabs never squash or overlap, wide tables scroll inside their card */
 .modes>*{flex:none}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
@@ -271,6 +331,7 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
   <div id="guestBox">
     <div id="home" style="display:none"></div>
     <div id="track" style="display:none"></div>
+    <section class="ds" id="drinks" hidden aria-labelledby="dsTitle"></section>
     <div class="guest" id="guestMain">
       <div>
         <div class="tools">
@@ -299,6 +360,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <div class="toast" id="toast" role="status"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="app.js?v=36"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>
