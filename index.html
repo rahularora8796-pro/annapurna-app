@@ -192,60 +192,45 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 @media print{header.top,.chips,.noprint,#toast{display:none!important}body,main{background:none;padding:0;margin:0}.panel{border:0;padding:0}.qrcards{grid-template-columns:repeat(2,1fr);gap:20px}.qrcard{page-break-inside:avoid}}
 .tableTag{background:var(--white);color:var(--maroon);border-radius:999px;padding:8px 14px;font-family:var(--h);font-weight:600;font-size:14px}
 
-/* drinks showcase: full-width flavour slides (big title, glass, flavour word, ingredients behind and in front) + cream dock */
+/* drinks showcase: full-width flavour slides that follow the finger (big title, glass, flavour word, ingredients) + cream dock */
 .ds{margin:-6px 0 20px}.ds[hidden]{display:none}
 .dsWrap{display:grid;border-radius:28px;overflow:hidden;background:var(--white);border:1px solid var(--line);outline-offset:3px}
 .dsWrap:focus-visible{outline:3px solid var(--maroon)}
-.dsStage{contain:paint;position:relative;height:clamp(520px,calc(100svh - 270px),700px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;isolation:isolate;background:#F3E1C9}
-.dsBgs,.dsBg{position:absolute;inset:0}.dsBgs{overflow:hidden}.dsBg{transition:transform .8s cubic-bezier(.65,0,.35,1)}
+.dsStage{position:relative;height:clamp(520px,calc(100svh - 270px),700px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;isolation:isolate;contain:paint;background:#F3E1C9;--dur:450ms}
+.dsSlide{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.dsSlide.vis{visibility:visible;will-change:transform}
+.dsSlide:not(.vis) *{animation:none!important}
+.dsStage.anim .dsSlide,.dsStage.anim .dsGlass,.dsStage.anim .dsShadow,.dsStage.anim .dsWord,.dsStage.anim .dsF,.dsStage.anim .dsB{transition:transform var(--dur) cubic-bezier(.22,.8,.24,1)}
 .dsTop{position:absolute;left:0;right:0;top:0;padding:14px 18px;z-index:6;pointer-events:none}
 .dsLogo{font-family:var(--h);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--white);border-radius:999px;padding:6px 12px}
-.dsSlide{position:absolute;inset:0}
-.dsSlide.leave{pointer-events:none}.dsSlide.moving:not(.leave)>.dsGlass,.dsSlide.moving:not(.leave)>.dsWord,.dsSlide.moving:not(.leave)>.ing.f,.dsSlide.moving:not(.leave) .ln>span{will-change:transform,opacity}.dsSlide.hide{visibility:hidden;pointer-events:none}.dsSlide.hide *,.dsSlide.snap *{animation:none!important}.dsSlide.snap,.dsSlide.snap *{transition:none!important}
-.dsSlide>*{transition:transform .85s cubic-bezier(.2,.8,.2,1),opacity .5s ease}
-.dsWord{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);font-family:var(--h);font-weight:700;line-height:.85;letter-spacing:-.03em;white-space:nowrap;z-index:1;pointer-events:none}
-.dsShadow{position:absolute;left:50%;bottom:3%;width:min(52%,240px);height:34px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(51,25,12,.38),rgba(51,25,12,0));z-index:2}
-.dsGlass{position:absolute;left:50%;bottom:5%;height:60%;transform:translateX(-50%);border:0;padding:0;background:none;cursor:zoom-in;z-index:3;display:flex;align-items:flex-end;justify-content:center}
-.dsGlass img{height:100%;width:auto;max-width:none;display:block;-webkit-user-drag:none}
+.dsWord{position:absolute;left:50%;top:60%;transform:translate3d(-50%,-50%,0);font-family:var(--h);font-weight:700;line-height:.85;letter-spacing:-.03em;white-space:nowrap;z-index:1;pointer-events:none}
+.dsB,.dsF{position:absolute;inset:0;pointer-events:none}.dsB{z-index:2}.dsF{z-index:4}
+.dsShadow{position:absolute;left:50%;bottom:3%;width:min(52%,240px);height:34px;border-radius:50%;transform:translate3d(-50%,0,0);background:radial-gradient(closest-side,rgba(51,25,12,.38),rgba(51,25,12,0));z-index:2}
+.dsGlass{position:absolute;left:50%;bottom:5%;height:60%;transform:translate3d(-50%,0,0);transform-origin:50% 90%;border:0;padding:0;background:none;cursor:zoom-in;z-index:3;display:flex;align-items:flex-end;justify-content:center}
+.dsGlass img{height:100%;width:auto;max-width:none;display:block;-webkit-user-drag:none;pointer-events:none}
 .dsGlass:focus-visible{outline:3px solid var(--white);outline-offset:4px;border-radius:12px}
 .dsTxt{position:absolute;left:18px;top:52px;right:30%;z-index:5;color:var(--ink);pointer-events:none}
-.dsSlide .dsTxt{color:var(--ink)}.dsSlide[style*="--ink"] .dsTxt,.dsSlide[style*="--ink"] .dsNum{color:var(--ink)}
 .dsEye2{margin:0 0 6px;font-family:var(--h);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .dsBig{margin:0;font-family:var(--h);font-weight:700;text-transform:uppercase;font-size:clamp(40px,12vw,92px);line-height:.92;letter-spacing:-.02em}
-.dsBig .ln{display:block;overflow:hidden;padding-bottom:.04em}:lang(hi) .dsBig{line-height:1.12;text-transform:none}:lang(hi) .dsBig .ln{padding:.06em 0 .16em}.dsBig .ln>span{display:inline-block;transition:transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(.12s + var(--k)*.08s)}
-.dsNum{position:absolute;right:18px;top:52px;z-index:5;font-family:var(--h);font-weight:700;font-size:30px;line-height:1;pointer-events:none}
+.dsBig .ln{display:block;padding-bottom:.04em}
+:lang(hi) .dsBig{line-height:1.12;text-transform:none}:lang(hi) .dsBig .ln{padding:.06em 0 .16em}
+.dsNum{position:absolute;right:18px;top:52px;z-index:5;font-family:var(--h);font-weight:700;font-size:30px;line-height:1;pointer-events:none;color:var(--ink)}
 .dsNum small{font-size:14px;font-weight:600;margin-left:2px}
-.ing{position:absolute;width:calc(var(--s)*1px);height:calc(var(--s)*1px);margin:calc(var(--s)*-.5px) 0 0 calc(var(--s)*-.5px);pointer-events:none}
-.ing.b{z-index:2;transform:scale(.85)}.ing.f{z-index:4}
+.ing{position:absolute;width:calc(var(--s)*1px);height:calc(var(--s)*1px);margin:calc(var(--s)*-.5px) 0 0 calc(var(--s)*-.5px)}
+.dsB .ing{transform:scale(.85)}
 .ing>span,.ing i{display:block;width:100%;height:100%}.ing svg{width:100%;height:100%;display:block}
 @media(min-width:480px){.ing{width:calc(var(--s)*1.3px);height:calc(var(--s)*1.3px);margin:calc(var(--s)*-.65px) 0 0 calc(var(--s)*-.65px)}}
 .dsHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;z-index:6;background:var(--white);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:500;white-space:nowrap;transition:opacity .4s ease}
 .dsHint.gone{opacity:0}
-/* entering: each layer travels a different distance (glass swings in, title rises line by line, front ingredients fly).
-   leaving: the whole old slide drifts out as one piece, so the phone only moves one layer for it */
-.dsSlide.leave{transform:translate3d(calc(var(--dx)*-100%),0,0);transition:transform .75s cubic-bezier(.65,0,.35,1);will-change:transform}
-.dsSlide.leave>*,.dsSlide.leave .ln>span{transition:none!important}.dsSlide.leave .dsTxt,.dsSlide.leave .dsNum,.dsSlide.leave .dsWord{opacity:0;transition:opacity .12s linear!important}
-.dsSlide.enter .dsWord{transform:translate(calc(-50% + var(--dx)*30%),-50%);opacity:0}
-.dsSlide.enter .dsGlass{transform:translateX(calc(-50% + var(--dx)*140%)) rotate(calc(var(--dx)*18deg)) scale(.8)}
-.dsSlide.enter .dsShadow{opacity:0}
-.dsSlide.enter .ing.b{opacity:0}.dsSlide>.ing.b{transition:opacity .6s ease .25s}
-.dsSlide.enter .ing.f{transform:translateX(calc(var(--dx)*240px)) scale(.5) rotate(calc(var(--dx)*40deg));opacity:0}
-.dsSlide.enter .dsBig .ln>span{transform:translateY(110%)}
-.dsSlide.enter .dsEye2,.dsSlide.enter .dsNum{opacity:0}
-.dsSlide>.ing{transition-delay:calc(var(--k)*45ms)}
 @media(prefers-reduced-motion:no-preference){
- .ing.f i{animation:dsBob 4s ease-in-out infinite alternate}
- .dsSlide.leave *,.dsSlide.enter *{animation-play-state:paused}
+ .dsF .ing i{animation:dsBob 4s ease-in-out infinite alternate}
  @keyframes dsBob{from{transform:translate3d(0,-8px,0) rotate(-6deg)}to{transform:translate3d(0,10px,0) rotate(6deg)}}
- @keyframes dsFloat{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-10px,0)}}
- @keyframes dsNudge{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
 }
-@media(prefers-reduced-motion:reduce){.dsSlide>*,.ing,.dsBig .ln>span,.dsBg{transition:none!important}.dsSlide.enter,.dsSlide.leave{opacity:0}.dsSlide{transition:opacity .2s linear}}
 .dsDock{padding:14px 16px 16px;display:grid;gap:12px;min-width:0;background:var(--white)}
-.dsBuy{display:flex;gap:10px 14px;align-items:center;min-width:0}.dsLinks{display:flex;gap:20px;flex-wrap:wrap;font-size:15px}.dsLinks .link{text-decoration:none;font-family:var(--h)}
+.dsBuy{display:flex;gap:10px 14px;align-items:center;min-width:0}
+.dsLinks{display:flex;gap:20px;flex-wrap:wrap;font-size:15px}.dsLinks .link{text-decoration:none;font-family:var(--h)}
 .dsPrice{font-family:var(--h);font-weight:700;font-size:26px;color:var(--maroon);margin-right:4px}
 .dsBuy .big{width:auto;flex:1 1 auto;margin:0}.dsScan{margin:0;flex:1 1 auto;line-height:1.35}
-.dsBuy .pill{min-height:46px;padding:0 16px;border:2px solid var(--maroon);background:var(--white);color:var(--maroon);font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
 .dsNav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center}
 .dsArrow{width:44px;height:44px;border-radius:50%;border:2px solid var(--maroon);background:var(--white);color:var(--maroon);display:grid;place-items:center;cursor:pointer;padding:0}
 .dsArrow .ic{width:22px;height:22px}.dsArrow.nx .ic{transform:scaleX(-1)}
@@ -261,7 +246,7 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
  .dsStage{height:clamp(560px,calc(100svh - 230px),660px)}
  .dsTxt{left:44px;top:84px;right:auto;max-width:40%}.dsBig{font-size:clamp(64px,7vw,110px)}
  .dsNum{right:40px;top:84px;font-size:40px}
- .dsGlass{left:60%;height:74%}.dsShadow{left:60%}.dsWord{left:58%}
+ .dsGlass,.dsShadow{left:60%}.dsWord{left:58%}.dsGlass{height:74%}
  .dsTop{padding:20px 40px}
  .dsDock{grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);align-items:center;padding:16px 28px}.dsLinks{grid-column:1}
 }
@@ -374,6 +359,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <div class="toast" id="toast" role="status"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 </body>
 </html>

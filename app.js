@@ -1023,62 +1023,66 @@ const ING={
   lime:'<circle cx="50" cy="50" r="40" fill="#5E9E2A"/><circle cx="50" cy="50" r="34" fill="#E6F5C4"/><circle cx="50" cy="50" r="30" fill="#A8D660"/><path d="M50 20v60M20 50h60M29 29l42 42M71 29L29 71" stroke="#E6F5C4" stroke-width="3.5"/><circle cx="50" cy="50" r="5" fill="#E6F5C4"/>',
   lemon:'<circle cx="50" cy="50" r="40" fill="#E8B000"/><circle cx="50" cy="50" r="34" fill="#FFF6C8"/><circle cx="50" cy="50" r="30" fill="#FFD84A"/><path d="M50 20v60M20 50h60M29 29l42 42M71 29L29 71" stroke="#FFF6C8" stroke-width="3.5"/><circle cx="50" cy="50" r="5" fill="#FFF6C8"/>',
   bubble:'<circle cx="50" cy="50" r="38" fill="#D8F0FC" stroke="#FFFFFF" stroke-width="6"/><circle cx="38" cy="38" r="8" fill="#FFFFFF"/>'};
-// Where ingredients float, in % of the stage: [x, y, size, turn]. Back layer behind the glass (smaller, soft), front layer in front (big).
-// Kept clear of the title (top left) and the counter (top right).
+// Where ingredients float, in % of the stage: [x, y, size, turn]. Back group behind the glass, front group in front.
 const DS_BACK=[[64,12,40,-20],[8,60,34,10],[90,66,42,-35]];
 const DS_FRONT=[[17,46,64,15],[84,48,58,-25],[14,80,70,-10],[86,84,62,20]];
-const DS={i:0,sig:"",list:[]};
+const DS={i:0,sig:"",list:[],W:0,anim:0};
 const dsReduce=()=>{try{return !!window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
 function dsList(){return DRINKS.map(d=>({d,m:byId(d.id)})).filter(x=>x.m&&x.m.available&&!x.m.archived&&CATS.some(c=>c.id===x.m.category_id&&!c.archived))}
 const dsSvg=k=>`<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${ING[k]||""}</svg>`;
 const dsCat=m=>{const c=CATS.find(c=>c.id===m.category_id);return c?(ui.lang==="hi"?c.name_hi:c.name_en):""};
-function dsSlideHtml(x,dir,j){const hi=ui.lang==="hi",w=x.d.w[hi?1:0],ing=x.d.ing,ink=x.d.c[3],L=t();
-  const lay=(slots,cls,off)=>slots.map((s,k)=>`<span class="ing ${cls}" style="left:${s[0]}%;top:${s[1]}%;--s:${s[2]};--k:${k}"><span style="transform:rotate(${s[3]}deg)"><i style="animation-duration:${(3.4+k*.6).toFixed(1)}s;animation-delay:-${(k*.9).toFixed(1)}s">${dsSvg(ing[(k+off)%ing.length])}</i></span></span>`).join("");
+// One slide = its own colour, flavour word, glass, ingredients and title. The whole slide follows the finger;
+// inside it the word, glass and ingredient groups shift by different amounts (depth).
+function dsSlideHtml(x,j){const hi=ui.lang==="hi",w=x.d.w[hi?1:0],ing=x.d.ing,c=x.d.c,L=t();
+  const lay=(slots,off)=>slots.map((s,k)=>`<span class="ing" style="left:${s[0]}%;top:${s[1]}%;--s:${s[2]}"><span style="transform:rotate(${s[3]}deg)"><i style="animation-duration:${(3.4+k*.6).toFixed(1)}s;animation-delay:-${(k*.9).toFixed(1)}s">${dsSvg(ing[(k+off)%ing.length])}</i></span></span>`).join("");
   const words=nm(x.m).split(/\s+/).filter(Boolean);
-  return `<div class="dsSlide${j===DS.i?"":" hide"}" style="--dx:1;--ink:${ink}"${j===DS.i?"":' aria-hidden="true"'}>
-    <div class="dsWord" aria-hidden="true" style="color:${x.d.c[2]}">${esc(w)}</div>${lay(DS_BACK,"b",0)}
+  return `<div class="dsSlide${j===DS.i?" vis":""}" data-j="${j}" style="--ink:${c[3]};background:radial-gradient(120% 90% at 50% 38%,${c[0]} 0%,${c[0]} 22%,${c[1]} 100%)"${j===DS.i?"":' aria-hidden="true"'}>
+    <div class="dsWord" aria-hidden="true" style="color:${c[2]}">${esc(w)}</div>
+    <div class="dsB" aria-hidden="true">${lay(DS_BACK,0)}</div>
     <div class="dsShadow" aria-hidden="true"></div>
-    <button class="dsGlass" type="button" data-dszoom="${esc(x.m.id)}" aria-label="${esc(L.dr.zoom+": "+nm(x.m))}"><img src="img/drinks/${esc(x.m.id)}.webp" alt="" width="300" height="520" decoding="async" fetchpriority="${j===DS.i?"high":"low"}"></button>${lay(DS_FRONT,"f",1)}
+    <button class="dsGlass" type="button" data-dszoom="${esc(x.m.id)}" aria-label="${esc(L.dr.zoom+": "+nm(x.m))}"><img src="img/drinks/${esc(x.m.id)}.webp" alt="" width="300" height="520" decoding="async"></button>
+    <div class="dsF" aria-hidden="true">${lay(DS_FRONT,1)}</div>
     <div class="dsTxt"><p class="dsEye2">${esc(dsCat(x.m))}${x.m.jain>0?` · ${L.jainAv}`:""}</p>
-      <h3 class="dsBig">${words.map((wd,k)=>`<span class="ln"><span style="--k:${k}">${esc(wd)}</span></span>`).join("")}</h3></div>
+      <h3 class="dsBig">${words.map(wd=>`<span class="ln">${esc(wd)}</span>`).join("")}</h3></div>
     <div class="dsNum" aria-hidden="true">${String(j+1).padStart(2,"0")}<small>/${String(DS.list.length).padStart(2,"0")}</small></div></div>`}
-function dsFit(only){const st=$("#dsStage");if(!st)return;const w=st.clientWidth,h=st.clientHeight,root=only||st;root.querySelectorAll(".dsWord").forEach(el=>{const n=Math.max(4,[...el.textContent].length);el.style.fontSize=Math.round(Math.min(h*.36,Math.max(48,w*1.5/n)))+"px"});
-  // title: the longest word must fit the title box on one line
-  root.querySelectorAll(".dsBig").forEach(el=>{el.style.fontSize="";const max=parseFloat(getComputedStyle(el).fontSize)||60,box=el.parentNode.clientWidth||w*.7,n=Math.max(...[...el.querySelectorAll(".ln")].map(l=>[...l.textContent].length),3);el.style.fontSize=Math.floor(Math.min(max,box/(n*.7)))+"px"})}
+function dsFit(){const st=$("#dsStage");if(!st)return;const w=st.clientWidth,h=st.clientHeight;DS.W=w;
+  st.querySelectorAll(".dsWord").forEach(el=>{const n=Math.max(4,[...el.textContent].length);el.style.fontSize=Math.round(Math.min(h*.36,Math.max(48,w*1.5/n)))+"px"});
+  st.querySelectorAll(".dsBig").forEach(el=>{el.style.fontSize="";const max=parseFloat(getComputedStyle(el).fontSize)||60,box=el.parentNode.clientWidth||w*.7,n=Math.max(...[...el.querySelectorAll(".ln")].map(l=>[...l.textContent].length),3);el.style.fontSize=Math.floor(Math.min(max,box/(n*.7)))+"px"})}
+const dsSlides=()=>$("#dsStage").querySelectorAll(".dsSlide");
+// put slide j at x px (0 = centre). p = x/W drives the depth shifts.
+function dsPos(el,x){const W=DS.W||1,p=x/W;if(!el._g){el._g=el.querySelector(".dsGlass");el._w=el.querySelector(".dsWord");el._f=el.querySelector(".dsF");el._b=el.querySelector(".dsB");el._s=el.querySelector(".dsShadow")}
+  el.style.transform=`translate3d(${x.toFixed(1)}px,0,0)`;
+  el._g.style.transform=`translate3d(calc(-50% + ${(-p*W*.22).toFixed(1)}px),0,0) rotate(${(p*12).toFixed(2)}deg)`;
+  el._s.style.transform=`translate3d(calc(-50% + ${(-p*W*.22).toFixed(1)}px),0,0)`;
+  el._w.style.transform=`translate3d(calc(-50% + ${(-p*W*.5).toFixed(1)}px),-50%,0)`;
+  el._f.style.transform=`translate3d(${(p*W*.4).toFixed(1)}px,0,0)`;
+  el._b.style.transform=`translate3d(${(-p*W*.18).toFixed(1)}px,0,0)`}
+function dsShow(el,on){el.classList.toggle("vis",on);if(on)el.removeAttribute("aria-hidden");else el.setAttribute("aria-hidden","true")}
+// end any running slide at once (used before a new gesture or tap)
+function dsFinish(){if(!DS.anim)return;clearTimeout(DS.anim);DS.anim=0;const st=$("#dsStage");st.classList.remove("anim");
+  dsSlides().forEach((el,j)=>{if(j===DS.i){dsShow(el,true);dsPos(el,0)}else dsShow(el,false)})}
+// animate the current slide out and slide n in, from wherever they are now
+function dsSettle(n,dir,dur){const st=$("#dsStage"),sl=dsSlides(),W=DS.W,old=sl[DS.i],nw=sl[n],red=dsReduce();
+  if(red)dur=0;st.style.setProperty("--dur",dur+"ms");void st.offsetWidth;st.classList.add("anim");
+  if(nw!==old){dsPos(old,-dir*W);dsPos(nw,0);DS.i=n;dsDock();const hint=$("#dsHint");if(hint)hint.classList.add("gone")}else dsPos(old,0);
+  sl.forEach((el,j)=>{if(el!==old&&el!==nw&&el.classList.contains("vis")){dsPos(el,(j<n?-1:1)*W)}});
+  clearTimeout(DS.anim);DS.anim=setTimeout(()=>{DS.anim=0;st.classList.remove("anim");sl.forEach((el,j)=>{if(j!==DS.i)dsShow(el,false)})},dur+40)}
+function dsGo(n,dir){const N=DS.list.length;if(N<2)return;n=((n%N)+N)%N;if(n===DS.i)return;if(!dir)dir=n>DS.i?1:-1;
+  dsFinish();const sl=dsSlides(),nw=sl[n];DS.W=$("#dsStage").clientWidth;dsShow(nw,true);dsPos(nw,dir*DS.W);
+  requestAnimationFrame(()=>dsSettle(n,dir,dsReduce()?0:520))}
 function dsDock(){const L=t(),m=DS.list[DS.i].m;
   $("#dsPrice").textContent=rs(m.price);
   const add=$("#dsAdd");if(add){add.textContent=`${L.add} · ${rs(m.price)}`;add.dataset.id=m.id}
   $("#dsLive").textContent=nm(m)+", "+rs(m.price)+", "+L.dr.of(DS.i+1,DS.list.length);
   const th=$("#dsThumbs");th.querySelectorAll("button").forEach((b,j)=>{if(j===DS.i)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")});
-  const a=th.children[DS.i];if(a){const left=Math.round(a.offsetLeft-(th.clientWidth-a.offsetWidth)/2);clearTimeout(DS.thT);DS.thT=setTimeout(()=>{try{th.scrollTo({left,behavior:dsReduce()?"auto":"smooth"})}catch(e){th.scrollLeft=left}},880)}}
-// New colour slides in from the side the drink comes from (transform only, so the phone's GPU does it); the old colour drifts away.
-function dsBg(x,dir){const box=$("#dsBgs"),red=dsReduce(),el=document.createElement("div");el.className="dsBg";
-  el.style.background=`radial-gradient(120% 90% at 50% 38%,${x.d.c[0]} 0%,${x.d.c[0]} 22%,${x.d.c[1]} 100%)`;
-  if(red||!dir){box.innerHTML="";box.appendChild(el);return}
-  const olds=[...box.children];el.style.willChange="transform";el.style.transform=`translate3d(${dir>0?100:-100}%,0,0)`;box.appendChild(el);void el.offsetWidth;
-  requestAnimationFrame(()=>{el.style.transform="none"});
-  setTimeout(()=>{olds.forEach(o=>o.remove());el.style.willChange="auto"},850)}
-const dsImgs={};
-function dsLoad(id){if(!dsImgs[id]){const im=new Image();im.decoding="async";im.src="img/drinks/"+id+".webp";dsImgs[id]=im.decode?im.decode().catch(()=>{}):Promise.resolve()}return dsImgs[id]}
-function dsPreload(){[1,-1].forEach(k=>{const x=DS.list[(DS.i+k+DS.list.length)%DS.list.length];if(x)dsLoad(x.m.id)});
-  if(!DS.all){DS.all=1;const all=()=>DS.list.forEach(x=>dsLoad(x.m.id));(window.requestIdleCallback||(f=>setTimeout(f,1200)))(all)}}
-function dsGo(n,dir){const N=DS.list.length;if(N<2)return;n=((n%N)+N)%N;if(n===DS.i)return;if(!dir)dir=n>DS.i?1:-1;
-  const st=$("#dsStage"),sl=st.querySelectorAll(".dsSlide"),old=sl[DS.i],nw=sl[n],x=DS.list[n],red=dsReduce();DS.i=n;
-  clearTimeout(nw._t);nw.style.setProperty("--dx",dir);nw.classList.remove("leave","hide");nw.classList.add("enter","snap","moving");nw.removeAttribute("aria-hidden");void nw.offsetWidth;nw.classList.remove("snap");
-  requestAnimationFrame(()=>nw.classList.remove("enter"));
-  nw._t=setTimeout(()=>nw.classList.remove("moving"),red?260:950);
-  if(old){clearTimeout(old._t);old.style.setProperty("--dx",dir);old.classList.remove("enter");old.classList.add("leave","moving");old.setAttribute("aria-hidden","true");
-    old._t=setTimeout(()=>{old.classList.add("hide");old.classList.remove("leave","moving")},red?260:900)}
-  dsBg(x,dir);dsDock();const hint=$("#dsHint");if(hint)hint.classList.add("gone")}
+  const a=th.children[DS.i];if(a){const left=Math.round(a.offsetLeft-(th.clientWidth-a.offsetWidth)/2);clearTimeout(DS.thT);DS.thT=setTimeout(()=>{try{th.scrollTo({left,behavior:dsReduce()?"auto":"smooth"})}catch(e){th.scrollLeft=left}},560)}}
 function renderDrinks(){const host=$("#drinks");if(!host)return;const L=t(),list=dsList();
   if(ui.mode!=="guest"||ui.track||list.length<2){host.hidden=true;host.innerHTML="";DS.sig="";return}
   const sig=ui.lang+"|"+canOrder()+"|"+list.map(x=>x.m.id+":"+x.m.price+":"+nm(x.m)+":"+x.m.jain).join(",");host.hidden=false;if(sig===DS.sig)return;
-  const keepId=DS.list[DS.i]&&DS.list[DS.i].m.id;DS.sig=sig;DS.list=list;DS.i=Math.max(0,list.findIndex(x=>x.m.id===keepId));
-  const x=list[DS.i];
+  const keepId=DS.list[DS.i]&&DS.list[DS.i].m.id;DS.sig=sig;DS.list=list;DS.i=Math.max(0,list.findIndex(x=>x.m.id===keepId));DS.anim=0;
   host.innerHTML=`<div class="dsWrap" role="region" aria-roledescription="carousel" aria-label="${L.dr.title}" tabindex="0" id="dsWrap">
-    <div class="dsStage" id="dsStage"><div class="dsBgs" id="dsBgs" aria-hidden="true"></div>
+    <div class="dsStage" id="dsStage">${list.map((y,j)=>dsSlideHtml(y,j)).join("")}
       <div class="dsTop" aria-hidden="true"><span class="dsLogo">${esc(L.dr.title)}</span></div>
-      ${list.map((y,j)=>dsSlideHtml(y,0,j)).join("")}
       <p class="dsHint" id="dsHint" aria-hidden="true"><span>←</span> ${L.dr.swipe} <span>→</span></p></div>
     <div class="dsDock">
       <div class="dsBuy"><b class="dsPrice" id="dsPrice"></b>${canOrder()?`<button class="big" type="button" id="dsAdd"></button>`:`<p class="note dsScan">${L.browseNote}</p>`}</div>
@@ -1087,7 +1091,7 @@ function renderDrinks(){const host=$("#drinks");if(!host)return;const L=t(),list
         <div class="dsThumbs" id="dsThumbs" role="group" aria-label="${L.dr.pick}">${list.map((y,j)=>`<button type="button" data-dsi="${j}" aria-label="${esc(nm(y.m))}" style="background:${y.d.c[0]}"><img src="img/drinks/${esc(y.m.id)}-t.webp" alt="" width="60" height="96" decoding="async"></button>`).join("")}</div>
         <button class="dsArrow nx" type="button" id="dsNext" aria-label="${L.dr.next}">${ic("back")}</button></div>
       <span class="dsSr" id="dsLive" aria-live="polite"></span></div></div>`;
-  dsBg(x,0);dsFit();dsDock();dsPreload();
+  dsFit();dsSlides().forEach((el,j)=>dsPos(el,j===DS.i?0:DS.W));dsDock();
   $("#dsPrev").onclick=()=>dsGo(DS.i-1,-1);$("#dsNext").onclick=()=>dsGo(DS.i+1,1);
   $("#dsThumbs").onclick=e=>{const b=e.target.closest("[data-dsi]");if(b)dsGo(+b.dataset.dsi)};
   if($("#dsAdd"))$("#dsAdd").onclick=e=>askAdd(e.currentTarget.dataset.id);
@@ -1095,17 +1099,24 @@ function renderDrinks(){const host=$("#drinks");if(!host)return;const L=t(),list
   $("#dsInMenu").onclick=()=>{ui.cat=DS.list[DS.i].m.category_id;ui.q="";$("#q").value="";renderMenu();toMenu()};
   $("#dsFull").onclick=e=>{e.preventDefault();ui.cat="all";renderMenu();toMenu()};
   $("#dsWrap").onkeydown=e=>{if(e.key==="ArrowLeft"){e.preventDefault();dsGo(DS.i-1,-1)}else if(e.key==="ArrowRight"){e.preventDefault();dsGo(DS.i+1,1)}};
-  // swipe / drag with touch or mouse. Up-down moves stay normal page scroll (touch-action: pan-y in CSS).
+  // swipe: current and next drink follow the finger 1:1; on release they glide on from that exact spot.
   const st=$("#dsStage");let p=null;
-  st.onpointerdown=e=>{if(e.button>0)return;p={x:e.clientX,y:e.clientY,id:e.pointerId,drag:false}};
+  st.onpointerdown=e=>{if(e.button>0)return;dsFinish();DS.W=st.clientWidth;p={x:e.clientX,y:e.clientY,id:e.pointerId,drag:false,dx:0,pts:[[e.timeStamp,e.clientX]],nb:-1}};
+  const frame=()=>{if(!p)return;p.raf=0;const N=DS.list.length,sl=dsSlides(),dx=p.dx,dir=dx<0?1:-1,nb=(DS.i+dir+N)%N;
+    if(p.nb!==nb){if(p.nb>=0&&p.nb!==DS.i)dsShow(sl[p.nb],false);dsShow(sl[nb],true);p.nb=nb}
+    dsPos(sl[DS.i],dx);dsPos(sl[nb],dx+dir*DS.W)};
   st.onpointermove=e=>{if(!p||e.pointerId!==p.id)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
-    if(!p.drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){p.drag=true;try{st.setPointerCapture(p.id)}catch(_){}}
-    if(p.drag&&!dsReduce()&&!p.raf){p.raf=requestAnimationFrame(()=>{if(!p)return;p.raf=0;const cur=st.querySelector(".dsSlide:not(.leave):not(.hide)");if(cur)cur.style.transform=`translate3d(${Math.round((p.lx-p.x)*0.35)}px,0,0)`})}if(p)p.lx=e.clientX};
-  const end=e=>{if(!p||e.pointerId!==p.id)return;const dx=e.clientX-p.x,was=p.drag;p=null;const cur=st.querySelector(".dsSlide:not(.leave):not(.hide)");if(cur)cur.style.transform="";
-    if(was){st.dataset.dragged="1";setTimeout(()=>{delete st.dataset.dragged},60);if(Math.abs(dx)>45)dsGo(DS.i+(dx<0?1:-1),dx<0?1:-1)}};
+    if(!p.drag){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){p.drag=true;try{st.setPointerCapture(p.id)}catch(_){}const h=$("#dsHint");if(h)h.classList.add("gone")}else return}
+    p.dx=dx;p.pts.push([e.timeStamp,e.clientX]);if(p.pts.length>6)p.pts.shift();if(!p.raf)p.raf=requestAnimationFrame(frame)};
+  const end=e=>{if(!p||e.pointerId!==p.id)return;const q=p;p=null;if(q.raf)cancelAnimationFrame(q.raf);if(!q.drag)return;
+    st.dataset.dragged="1";setTimeout(()=>{delete st.dataset.dragged},60);
+    const a=q.pts[0],b=q.pts[q.pts.length-1],v=(b[1]-a[1])/Math.max(1,b[0]-a[0]),W=DS.W,dx=q.dx,N=DS.list.length;
+    const dir=dx<0?1:-1,fling=Math.abs(v)>.35&&Math.sign(v)===Math.sign(dx),go=Math.abs(dx)>Math.min(W*.2,110)||fling;
+    if(go){const rest=W-Math.abs(dx),dur=Math.round(Math.max(200,Math.min(460,rest/Math.max(Math.abs(v),1.4))));dsSettle((DS.i+dir+N)%N,dir,dur)}
+    else{const sl=dsSlides();dsSettle(DS.i,dir,260);if(q.nb>=0)dsPos(sl[q.nb],dir*W)}};
   st.onpointerup=end;st.onpointercancel=end;
   st.onclick=e=>{if(st.dataset.dragged)return;const g=e.target.closest("[data-dszoom]");if(g)zoomSheet(g.dataset.dszoom)}}
-let dsRz=0;window.addEventListener("resize",()=>{clearTimeout(dsRz);dsRz=setTimeout(dsFit,120)},{passive:true});
+let dsRz=0;window.addEventListener("resize",()=>{clearTimeout(dsRz);dsRz=setTimeout(()=>{if(!$("#dsStage"))return;dsFinish();dsFit();dsSlides().forEach((el,j)=>{if(j===DS.i)dsPos(el,0)})},120)},{passive:true});
 /* ---------- shell ---------- */
 function render(){syncBack();instBar();const L=t();document.documentElement.lang=ui.lang;$("#sub").textContent=L.sub;$("#langBtn").textContent=L.lang;
   $("#guestBox").style.display=ui.mode==="guest"?"":"none";$("#staffBox").style.display=ui.mode==="staff"?"":"none";$("#tableTag").style.display=ui.mode==="guest"&&(ui.table||ui.online)&&!ui.track?"":"none";
