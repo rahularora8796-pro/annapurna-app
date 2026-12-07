@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Annapurna · Photo inbox</title>
+<style>
+  body{margin:0;background:#F7F0E6;color:#33190C;font:15px/1.5 Poppins,Hind,system-ui,sans-serif;padding:18px}
+  h1{font-size:18px;margin:0 0 6px;color:#8A4521}
+  .note{color:#8A4521;margin:0 0 12px}
+  #st{background:#FBF8F3;border:1px solid #EADBCE;border-radius:12px;padding:12px;margin-bottom:12px}
+  #log{list-style:none;margin:0;padding:0}
+  #log li{display:flex;gap:10px;align-items:center;background:#FBF8F3;border:1px solid #EADBCE;border-radius:10px;padding:6px;margin-bottom:6px}
+  #log img{width:96px;height:54px;object-fit:cover;border-radius:6px}
+  a{color:#8A4521;font-weight:600}
+</style>
+</head>
+<body>
+<h1>Photo inbox</h1>
+<p class="note">Keep this window open. Dish photos made in ChatGPT arrive here and go straight onto the menu. Only dishes that have no photo yet are filled.</p>
+<div id="st">Checking login…</div>
+<ul id="log"></ul>
+<script src="../vendor/supabase.js"></script>
+<script>
+(function(){
+const URL_="https://rndhuavcicbchteshmgz.supabase.co";
+const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuZGh1YXZjaWNiY2h0ZXNobWd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTIzNjgsImV4cCI6MjExMTI4ODM2OH0.552MhxJ8e8yn_wK7Xz61NPr6OL9Z6MQ0fFQGK5nEVWw";
+const FROM="https://chatgpt.com";
+const sb=window.supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"annapurna-staff-auth"}});
+const st=document.getElementById("st"),log=document.getElementById("log");
+let need=new Map(),ready=false;
+const say=h=>st.innerHTML=h;
+async function loadNeed(){const {data,error}=await sb.from("menu_items").select("id,name_en,image_url,archived").is("image_url",null).eq("archived",false);if(error)throw error;need=new Map(data.map(r=>[r.id,r.name_en]));}
+function crop169(dataUrl){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const W=800,H=450,c=document.createElement("canvas");c.width=W;c.height=H;const r=W/H;let sw=im.width,sh=sw/r;if(sh>im.height){sh=im.height;sw=sh*r}const sx=(im.width-sw)/2,sy=(im.height-sh)/2;const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,sx,sy,sw,sh,0,0,W,H);c.toBlob(b=>b?ok(b):no(new Error("encode")),"image/jpeg",0.82)};im.onerror=()=>no(new Error("bad image"));im.src=dataUrl})}
+async function put(id,dataUrl){
+  if(!need.has(id))throw new Error("dish not in the list (already has a photo or unknown)");
+  const blob=await crop169(dataUrl),path=`dish/${id}-${Date.now()}.jpg`;
+  const up=await sb.storage.from("menu").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"});if(up.error)throw up.error;
+  const url=sb.storage.from("menu").getPublicUrl(path).data.publicUrl;
+  const {data,error}=await sb.from("menu_items").update({image_url:url}).eq("id",id).is("image_url",null).select("id");if(error)throw error;
+  if(!data||!data.length)throw new Error("menu not updated (no permission?)");
+  const name=need.get(id);need.delete(id);
+  const li=document.createElement("li");li.innerHTML=`<img alt=""><span></span>`;li.querySelector("img").src=url;li.querySelector("span").textContent=`${name} ✓`;log.prepend(li);
+  return url}
+window.addEventListener("message",async e=>{
+  if(e.origin!==FROM||!e.data||e.data.t!=="anna-photo")return;
+  const {id,data}=e.data;
+  if(!ready){e.source.postMessage({t:"anna-ack",id,ok:false,err:"not logged in"},FROM);return}
+  try{const url=await put(String(id),String(data));e.source.postMessage({t:"anna-ack",id,ok:true,url,left:need.size},FROM)}
+  catch(err){e.source.postMessage({t:"anna-ack",id,ok:false,err:String(err.message||err)},FROM)}
+});
+(async()=>{
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session){say(`Not logged in. Open the <a href="./" target="_blank">staff app</a>, log in as owner or manager, then reload this window.`);return}
+    await loadNeed();ready=true;
+    say(`Logged in. Dishes without a photo: <b>${need.size}</b>. Waiting for photos…`);
+    if(window.opener)window.opener.postMessage({t:"anna-ready",need:[...need.entries()]},FROM);
+  }catch(err){say("Error: "+(err.message||err))}
+})();
+})();
+</script>
+</body>
+</html>
