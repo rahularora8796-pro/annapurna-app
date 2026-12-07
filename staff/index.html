@@ -179,65 +179,81 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 @media print{header.top,.chips,.noprint,#toast{display:none!important}body,main{background:none;padding:0;margin:0}.panel{border:0;padding:0}.qrcards{grid-template-columns:repeat(2,1fr);gap:20px}.qrcard{page-break-inside:avoid}}
 .tableTag{background:var(--white);color:var(--maroon);border-radius:999px;padding:8px 14px;font-family:var(--h);font-weight:600;font-size:14px}
 
-/* drinks showcase: big glass, flavour word, ingredients behind and in front, colours per flavour */
-.ds{margin:0 0 18px}.ds[hidden]{display:none}
-.dsHead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:0 0 10px}
-.dsHead h2{font-size:clamp(22px,3vw,30px);color:var(--maroon)}.dsHead .note{margin:2px 0 0}
-.dsFull{text-decoration:none;white-space:nowrap;min-height:44px;color:var(--maroon);border:2px solid var(--maroon);background:var(--white);font-weight:600}
-.dsWrap{display:grid;border-radius:22px;overflow:hidden;background:var(--white);border:1px solid var(--line);outline-offset:3px}
+/* drinks showcase: full-width flavour slides (big title, glass, flavour word, ingredients behind and in front) + cream dock */
+.ds{margin:-6px 0 20px}.ds[hidden]{display:none}
+.dsWrap{display:grid;border-radius:28px;overflow:hidden;background:var(--white);border:1px solid var(--line);outline-offset:3px}
 .dsWrap:focus-visible{outline:3px solid var(--maroon)}
-.dsStage{position:relative;height:clamp(360px,96vw,440px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;isolation:isolate}
-.dsBg{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}.dsBg.on{opacity:1}
-.dsSlide{position:absolute;inset:0;transition:opacity .45s ease}
-.dsSlide.enter,.dsSlide.leave{opacity:0}.dsSlide.leave{pointer-events:none}
-.dsSlide>*{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.dsWord{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--h);font-weight:700;line-height:.9;letter-spacing:-.02em;white-space:nowrap;z-index:2;pointer-events:none}
-.dsDisc{position:absolute;left:50%;top:50%;width:min(62%,280px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);z-index:1;filter:brightness(1.06)}
-.dsShadow{position:absolute;left:50%;bottom:7%;width:min(40%,190px);height:22px;border-radius:50%;transform:translateX(-50%);filter:blur(6px) brightness(.8);z-index:1}
-.dsGlass{position:absolute;left:50%;bottom:8%;height:84%;transform:translateX(-50%);border:0;padding:0;background:none;cursor:zoom-in;z-index:3;display:flex;align-items:flex-end;justify-content:center}
-.dsGlass img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(0 14px 16px rgba(51,25,12,.28));-webkit-user-drag:none}
+.dsStage{position:relative;height:clamp(520px,calc(100svh - 270px),700px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;isolation:isolate;background:#F3E1C9}
+.dsBgs,.dsBg{position:absolute;inset:0}.dsBg{transition:clip-path .85s cubic-bezier(.65,0,.35,1)}
+.dsTop{position:absolute;left:0;right:0;top:0;padding:14px 18px;z-index:6;pointer-events:none}
+.dsLogo{font-family:var(--h);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--white);border-radius:999px;padding:6px 12px}
+.dsSlide{position:absolute;inset:0}
+.dsSlide.leave{pointer-events:none}
+.dsSlide>*{transition:transform .85s cubic-bezier(.2,.8,.2,1),opacity .5s ease}
+.dsWord{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);font-family:var(--h);font-weight:700;line-height:.85;letter-spacing:-.03em;white-space:nowrap;z-index:1;pointer-events:none}
+.dsShadow{position:absolute;left:50%;bottom:4%;width:min(46%,220px);height:26px;border-radius:50%;transform:translateX(-50%);filter:blur(8px) brightness(.72);z-index:2}
+.dsGlass{position:absolute;left:50%;bottom:5%;height:60%;transform:translateX(-50%);border:0;padding:0;background:none;cursor:zoom-in;z-index:3;display:flex;align-items:flex-end;justify-content:center}
+.dsGlass img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(0 22px 22px rgba(51,25,12,.3));-webkit-user-drag:none}
 .dsGlass:focus-visible{outline:3px solid var(--white);outline-offset:4px;border-radius:12px}
+.dsTxt{position:absolute;left:18px;top:52px;right:30%;z-index:5;color:var(--ink);pointer-events:none}
+.dsSlide .dsTxt{color:var(--ink)}.dsSlide[style*="--ink"] .dsTxt,.dsSlide[style*="--ink"] .dsNum{color:var(--ink)}
+.dsEye2{margin:0 0 6px;font-family:var(--h);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.dsBig{margin:0;font-family:var(--h);font-weight:700;text-transform:uppercase;font-size:clamp(40px,12vw,92px);line-height:.92;letter-spacing:-.02em}
+.dsBig .ln{display:block;overflow:hidden;padding-bottom:.04em}:lang(hi) .dsBig{line-height:1.12;text-transform:none}:lang(hi) .dsBig .ln{padding:.06em 0 .16em}.dsBig .ln>span{display:inline-block;transition:transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(.12s + var(--k)*.08s)}
+.dsNum{position:absolute;right:18px;top:52px;z-index:5;font-family:var(--h);font-weight:700;font-size:30px;line-height:1;pointer-events:none}
+.dsNum small{font-size:14px;font-weight:600;margin-left:2px}
 .ing{position:absolute;width:calc(var(--s)*1px);height:calc(var(--s)*1px);margin:calc(var(--s)*-.5px) 0 0 calc(var(--s)*-.5px);pointer-events:none}
-.ing.b{z-index:2;filter:blur(1.2px) saturate(.9)}.ing.f{z-index:4;filter:drop-shadow(0 8px 8px rgba(51,25,12,.22))}
+.ing.b{z-index:2;filter:blur(1.6px) saturate(.9)}.ing.f{z-index:4;filter:drop-shadow(0 10px 10px rgba(51,25,12,.25))}
 .ing>span{display:block;width:100%;height:100%;transform:rotate(var(--r))}.ing svg{width:100%;height:100%;display:block}
-@media(min-width:480px){.ing{width:calc(var(--s)*1.25px);height:calc(var(--s)*1.25px);margin:calc(var(--s)*-.625px) 0 0 calc(var(--s)*-.625px)}}
-/* entering / leaving: each layer travels a different distance, so the scene has depth */
-.dsSlide.enter .dsWord,.dsSlide.leave .dsWord{transform:translate(calc(-50% + var(--dx)*18%),-50%)}
-.dsSlide.leave .dsWord{transform:translate(calc(-50% - var(--dx)*18%),-50%)}
-.dsSlide.enter .dsGlass{transform:translateX(calc(-50% + var(--dx)*60%)) rotate(calc(var(--dx)*8deg)) scale(.92)}
-.dsSlide.leave .dsGlass{transform:translateX(calc(-50% - var(--dx)*60%)) rotate(calc(var(--dx)*-8deg)) scale(.92)}
-.dsSlide.enter .ing.b{transform:translateX(calc(var(--dx)*60px))}.dsSlide.leave .ing.b{transform:translateX(calc(var(--dx)*-60px))}
-.dsSlide.enter .ing.f{transform:translateX(calc(var(--dx)*170px)) scale(.6)}.dsSlide.leave .ing.f{transform:translateX(calc(var(--dx)*-170px)) scale(.6)}
-.ing{transition-delay:calc(var(--k)*40ms)}
+@media(min-width:480px){.ing{width:calc(var(--s)*1.3px);height:calc(var(--s)*1.3px);margin:calc(var(--s)*-.65px) 0 0 calc(var(--s)*-.65px)}}
+.dsHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;z-index:6;background:var(--white);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:500;white-space:nowrap;transition:opacity .4s ease}
+.dsHint.gone{opacity:0}
+/* entering / leaving: each layer travels a different distance; the glass swings in, the title rises line by line */
+.dsSlide.enter .dsWord{transform:translate(calc(-50% + var(--dx)*30%),-50%)}.dsSlide.leave .dsWord{transform:translate(calc(-50% - var(--dx)*30%),-50%)}
+.dsSlide.enter .dsGlass{transform:translateX(calc(-50% + var(--dx)*140%)) rotate(calc(var(--dx)*18deg)) scale(.8)}
+.dsSlide.leave .dsGlass{transform:translateX(calc(-50% - var(--dx)*140%)) rotate(calc(var(--dx)*-18deg)) scale(.8)}
+.dsSlide.enter .dsShadow,.dsSlide.leave .dsShadow{opacity:0}
+.dsSlide.enter .ing.b{transform:translateX(calc(var(--dx)*90px))}.dsSlide.leave .ing.b{transform:translateX(calc(var(--dx)*-90px))}
+.dsSlide.enter .ing.f{transform:translateX(calc(var(--dx)*240px)) scale(.5) rotate(calc(var(--dx)*40deg))}.dsSlide.leave .ing.f{transform:translateX(calc(var(--dx)*-240px)) scale(.5) rotate(calc(var(--dx)*-40deg))}
+.dsSlide.enter .ing,.dsSlide.leave .ing{opacity:0}
+.dsSlide.enter .dsBig .ln>span{transform:translateY(110%)}.dsSlide.leave .dsBig .ln>span{transform:translateY(-110%);transition-delay:0s}
+.dsSlide.enter .dsEye2,.dsSlide.leave .dsEye2,.dsSlide.enter .dsNum,.dsSlide.leave .dsNum{opacity:0}
+.dsSlide.enter .dsTxt,.dsSlide.leave .dsTxt,.dsSlide.enter .dsNum,.dsSlide.leave .dsNum{transform:none}
+.dsSlide>.ing{transition-delay:calc(var(--k)*45ms)}
 @media(prefers-reduced-motion:no-preference){
  .ing>span{animation:dsBob calc(4.2s + var(--k)*.7s) ease-in-out infinite alternate}
  .ing.f>span{animation-duration:calc(3.4s + var(--k)*.6s)}
  .dsGlass img{animation:dsFloat 5s ease-in-out infinite alternate}
- .dsName.pop{animation:dsPop .45s ease}
- @keyframes dsBob{from{transform:translateY(-7px) rotate(var(--r))}to{transform:translateY(9px) rotate(calc(var(--r) + 12deg))}}
- @keyframes dsFloat{from{transform:translateY(0)}to{transform:translateY(-8px)}}
- @keyframes dsPop{from{transform:translateY(8px);opacity:0}}
+ .dsHint span{display:inline-block;animation:dsNudge 1.4s ease-in-out infinite alternate}
+ @keyframes dsBob{from{transform:translateY(-8px) rotate(var(--r))}to{transform:translateY(10px) rotate(calc(var(--r) + 12deg))}}
+ @keyframes dsFloat{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+ @keyframes dsNudge{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
 }
-@media(prefers-reduced-motion:reduce){.dsSlide>*,.ing{transition:none!important}.dsSlide{transition:opacity .2s linear}.dsBg{transition:opacity .2s linear}}
-.dsCard{padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
-.dsEye{margin:0;font-size:13px;color:var(--soft);font-weight:500}
-.dsName{margin:0;font-size:clamp(22px,3vw,30px);color:var(--ink);line-height:1.15}
-.dsPrice{margin:0;font-family:var(--h);font-weight:600;font-size:22px;color:var(--maroon);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dsPrice .tag{font-size:12px}
-.dsDesc{margin:0;color:var(--soft)}
-.dsAct{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
-.dsAct .big{width:auto;flex:1 1 12em;margin:0}.dsAct .pill{min-height:48px;padding:0 18px;border:2px solid var(--maroon);background:var(--white);color:var(--maroon);font-weight:600}.dsScan{margin:0;flex:1 1 100%}
-.dsNav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;margin-top:6px}
+@media(prefers-reduced-motion:reduce){.dsSlide>*,.ing,.dsBig .ln>span,.dsBg{transition:none!important}.dsSlide.enter,.dsSlide.leave{opacity:0}.dsSlide{transition:opacity .2s linear}}
+.dsDock{padding:14px 16px 16px;display:grid;gap:12px;min-width:0;background:var(--white)}
+.dsBuy{display:flex;gap:10px 14px;align-items:center;min-width:0}.dsLinks{display:flex;gap:20px;flex-wrap:wrap;font-size:15px}.dsLinks .link{text-decoration:none;font-family:var(--h)}
+.dsPrice{font-family:var(--h);font-weight:700;font-size:26px;color:var(--maroon);margin-right:4px}
+.dsBuy .big{width:auto;flex:1 1 auto;margin:0}.dsScan{margin:0;flex:1 1 auto;line-height:1.35}
+.dsBuy .pill{min-height:46px;padding:0 16px;border:2px solid var(--maroon);background:var(--white);color:var(--maroon);font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.dsNav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center}
 .dsArrow{width:44px;height:44px;border-radius:50%;border:2px solid var(--maroon);background:var(--white);color:var(--maroon);display:grid;place-items:center;cursor:pointer;padding:0}
 .dsArrow .ic{width:22px;height:22px}.dsArrow.nx .ic{transform:scaleX(-1)}
 .dsArrow:hover{background:var(--maroon);color:var(--white)}
-.dsThumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px;scroll-padding:0 8px;-webkit-overflow-scrolling:touch}
+.dsThumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px;-webkit-overflow-scrolling:touch}
 .dsThumbs::-webkit-scrollbar{display:none}
 .dsThumbs button{flex:none;width:52px;height:64px;border-radius:14px;border:2px solid var(--line);padding:4px 0 0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .dsThumbs button[aria-current]{border-color:var(--maroon);box-shadow:0 0 0 2px var(--maroon)}
 .dsThumbs img{height:56px;width:auto;display:block}
 .dsSr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(min-width:860px){.dsWrap{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr)}.dsStage{height:470px}.dsCard{padding:26px;align-content:center}}
+@media(max-width:600px){.ds{margin:-14px -14px 18px}.dsWrap{border-radius:0;border-width:0 0 1px}}
+@media(min-width:860px){
+ .dsStage{height:clamp(560px,calc(100svh - 230px),660px)}
+ .dsTxt{left:44px;top:84px;right:auto;max-width:40%}.dsBig{font-size:clamp(64px,7vw,110px)}
+ .dsNum{right:40px;top:84px;font-size:40px}
+ .dsGlass{left:60%;height:74%}.dsShadow{left:60%}.dsWord{left:58%}
+ .dsTop{padding:20px 40px}
+ .dsDock{grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);align-items:center;padding:16px 28px}.dsLinks{grid-column:1}
+}
 
 /* phone fixes: tabs never squash or overlap, wide tables scroll inside their card */
 .modes>*{flex:none}
@@ -316,9 +332,9 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <main>
   <div class="inst" id="instBar" hidden></div>
   <div id="guestBox">
+    <section class="ds" id="drinks" hidden></section>
     <div id="home" style="display:none"></div>
     <div id="track" style="display:none"></div>
-    <section class="ds" id="drinks" hidden aria-labelledby="dsTitle"></section>
     <div class="guest" id="guestMain">
       <div>
         <div class="tools">
@@ -348,6 +364,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=37"></script>
+<script src="../app.js?v=38"></script>
 </body>
 </html>
