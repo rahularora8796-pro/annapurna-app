@@ -183,17 +183,17 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 .ds{margin:-6px 0 20px}.ds[hidden]{display:none}
 .dsWrap{display:grid;border-radius:28px;overflow:hidden;background:var(--white);border:1px solid var(--line);outline-offset:3px}
 .dsWrap:focus-visible{outline:3px solid var(--maroon)}
-.dsStage{position:relative;height:clamp(520px,calc(100svh - 270px),700px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;isolation:isolate;background:#F3E1C9}
-.dsBgs,.dsBg{position:absolute;inset:0}.dsBg{transition:clip-path .85s cubic-bezier(.65,0,.35,1)}
+.dsStage{contain:paint;position:relative;height:clamp(520px,calc(100svh - 270px),700px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;isolation:isolate;background:#F3E1C9}
+.dsBgs,.dsBg{position:absolute;inset:0}.dsBgs{overflow:hidden}.dsBg{transition:transform .8s cubic-bezier(.65,0,.35,1);will-change:transform;backface-visibility:hidden}
 .dsTop{position:absolute;left:0;right:0;top:0;padding:14px 18px;z-index:6;pointer-events:none}
 .dsLogo{font-family:var(--h);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--white);border-radius:999px;padding:6px 12px}
 .dsSlide{position:absolute;inset:0}
 .dsSlide.leave{pointer-events:none}
 .dsSlide>*{transition:transform .85s cubic-bezier(.2,.8,.2,1),opacity .5s ease}
 .dsWord{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);font-family:var(--h);font-weight:700;line-height:.85;letter-spacing:-.03em;white-space:nowrap;z-index:1;pointer-events:none}
-.dsShadow{position:absolute;left:50%;bottom:4%;width:min(46%,220px);height:26px;border-radius:50%;transform:translateX(-50%);filter:blur(8px) brightness(.72);z-index:2}
+.dsShadow{position:absolute;left:50%;bottom:3%;width:min(52%,240px);height:34px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(51,25,12,.38),rgba(51,25,12,0));z-index:2}
 .dsGlass{position:absolute;left:50%;bottom:5%;height:60%;transform:translateX(-50%);border:0;padding:0;background:none;cursor:zoom-in;z-index:3;display:flex;align-items:flex-end;justify-content:center}
-.dsGlass img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(0 22px 22px rgba(51,25,12,.3));-webkit-user-drag:none}
+.dsGlass img{height:100%;width:auto;max-width:none;display:block;-webkit-user-drag:none}.dsGlass,.dsWord,.ing.f,.dsSlide{will-change:transform;backface-visibility:hidden}
 .dsGlass:focus-visible{outline:3px solid var(--white);outline-offset:4px;border-radius:12px}
 .dsTxt{position:absolute;left:18px;top:52px;right:30%;z-index:5;color:var(--ink);pointer-events:none}
 .dsSlide .dsTxt{color:var(--ink)}.dsSlide[style*="--ink"] .dsTxt,.dsSlide[style*="--ink"] .dsNum{color:var(--ink)}
@@ -203,7 +203,7 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 .dsNum{position:absolute;right:18px;top:52px;z-index:5;font-family:var(--h);font-weight:700;font-size:30px;line-height:1;pointer-events:none}
 .dsNum small{font-size:14px;font-weight:600;margin-left:2px}
 .ing{position:absolute;width:calc(var(--s)*1px);height:calc(var(--s)*1px);margin:calc(var(--s)*-.5px) 0 0 calc(var(--s)*-.5px);pointer-events:none}
-.ing.b{z-index:2;filter:blur(1.6px) saturate(.9)}.ing.f{z-index:4;filter:drop-shadow(0 10px 10px rgba(51,25,12,.25))}
+.ing.b{z-index:2;transform:scale(.85)}.ing.f{z-index:4}
 .ing>span{display:block;width:100%;height:100%;transform:rotate(var(--r))}.ing svg{width:100%;height:100%;display:block}
 @media(min-width:480px){.ing{width:calc(var(--s)*1.3px);height:calc(var(--s)*1.3px);margin:calc(var(--s)*-.65px) 0 0 calc(var(--s)*-.65px)}}
 .dsHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;z-index:6;background:var(--white);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:500;white-space:nowrap;transition:opacity .4s ease}
@@ -221,8 +221,8 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 .dsSlide.enter .dsTxt,.dsSlide.leave .dsTxt,.dsSlide.enter .dsNum,.dsSlide.leave .dsNum{transform:none}
 .dsSlide>.ing{transition-delay:calc(var(--k)*45ms)}
 @media(prefers-reduced-motion:no-preference){
- .ing>span{animation:dsBob calc(4.2s + var(--k)*.7s) ease-in-out infinite alternate}
- .ing.f>span{animation-duration:calc(3.4s + var(--k)*.6s)}
+ .ing.f>span{animation:dsBob calc(3.4s + var(--k)*.6s) ease-in-out infinite alternate}
+ .dsSlide.leave *,.dsSlide.enter *{animation-play-state:paused}
  .dsGlass img{animation:dsFloat 5s ease-in-out infinite alternate}
  .dsHint span{display:inline-block;animation:dsNudge 1.4s ease-in-out infinite alternate}
  @keyframes dsBob{from{transform:translateY(-8px) rotate(var(--r))}to{transform:translateY(10px) rotate(calc(var(--r) + 12deg))}}
@@ -364,6 +364,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=38"></script>
+<script src="../app.js?v=39"></script>
 </body>
 </html>
