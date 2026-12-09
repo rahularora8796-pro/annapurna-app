@@ -254,6 +254,8 @@ body:has(#sndBar) main{padding-bottom:84px}
 /* P&L day table becomes one card per day on phones (no side scrolling) */
 @media(max-width:600px){.pltab thead{display:none}.pltab,.pltab tbody{display:block;width:100%}.pltab tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.pltab td{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border:0;text-align:right}.pltab td::before{content:attr(data-l);color:var(--soft);font-weight:500;text-align:left}.pltab td:first-child{grid-column:1/-1;font-weight:600;color:var(--ink)}.pltab td:first-child::before{content:none}}
 @media(max-width:400px){.pltab tr{grid-template-columns:1fr}}
+#home,#track{margin-bottom:20px}
+main .hero + .panel,main .panel + .panel,main .panel + .hero,main .hero + .hero,main .hero + .grid,main .panel + .grid{margin-top:16px}
 /* in-app table QR scanner */
 .scanPanel{border:2px solid var(--maroon)}
 .scanBtn{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -370,6 +372,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=50"></script>
+<script src="../app.js?v=51"></script>
 </body>
 </html>
