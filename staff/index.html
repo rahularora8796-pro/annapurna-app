@@ -238,6 +238,14 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
  .dsDock{grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);align-items:center;padding:16px 28px}.dsLinks{grid-column:1}
 }
 
+/* in-app table QR scanner */
+.scanPanel{border:2px solid var(--maroon)}
+.scanBtn{display:flex;align-items:center;justify-content:center;gap:8px}
+.scanBtn .ic{width:22px;height:22px;flex:none}
+.scanBox{position:relative;width:100%;max-width:420px;aspect-ratio:1/1;margin:8px auto 4px;border-radius:18px;overflow:hidden;background:var(--ink)}
+.scanBox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanFrame{position:absolute;inset:16%;border:4px solid var(--light);border-radius:16px;pointer-events:none}
+#scanMsg{text-align:center;min-height:1.5em;font-weight:600}
 /* phone fixes: tabs never squash or overlap, wide tables scroll inside their card */
 .modes>*{flex:none}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
@@ -322,7 +330,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
       <div>
         <div class="tools">
           <input class="search" id="q" type="search">
-          <label class="toggle" for="jainOnly"><input type="checkbox" id="jainOnly"><span id="jainLab"></span></label>
         </div>
         <div class="chips" id="chips"></div>
         <div id="menu"></div>
@@ -347,6 +354,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=45"></script>
+<script src="../app.js?v=46"></script>
 </body>
 </html>
