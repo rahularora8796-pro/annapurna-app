@@ -256,6 +256,9 @@ body:has(#sndBar) main{padding-bottom:84px}
 @media(max-width:400px){.pltab tr{grid-template-columns:1fr}}
 #home,#track{margin-bottom:20px}
 main .hero + .panel,main .panel + .panel,main .panel + .hero,main .hero + .hero,main .hero + .grid,main .panel + .grid{margin-top:16px}
+/* market QR posters */
+.qpK{margin:6px 0 10px}@media(max-width:600px){.qpK{grid-template-columns:repeat(2,1fr)}}.qpRow>span:first-child{flex:1 1 240px;min-width:0}.qpBtns{display:flex;gap:8px;flex-wrap:wrap}.qpBtns .ghost{min-height:44px}
+#posterWel .posterWel{margin:0 0 18px;border:2px solid var(--maroon)}
 /* in-app table QR scanner */
 .scanPanel{border:2px solid var(--maroon)}
 .scanBtn{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -341,6 +344,7 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <main>
   <div class="inst" id="instBar" hidden></div>
   <div id="guestBox">
+    <div id="posterWel"></div>
     <section class="ds" id="drinks" hidden></section>
     <div id="home" style="display:none"></div>
     <div id="track" style="display:none"></div>
@@ -372,6 +376,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=52"></script>
+<script src="../app.js?v=53"></script>
 </body>
 </html>
