@@ -159,7 +159,7 @@ function renderMenu(){const L=t(),hi=ui.lang==="hi",browse=!canOrder();const ava
   const q=ui.q.trim().toLowerCase();
   const list=avail.filter(m=>(ui.cat==="all"||m.category_id===ui.cat)&&(!q||(m.name_en+" "+m.name_hi).toLowerCase().includes(q)));
   const cats=CATS.filter(c=>!c.archived&&list.some(m=>m.category_id===c.id));
-  $("#menu").innerHTML=(browse?`<div class="panel scanPanel" style="margin-bottom:14px"><p class="note" style="margin:0 0 10px">${L.browseNote}</p><button class="big scanBtn" type="button" id="scanBtn3">${ic("qr")} ${L.scanBtn}</button></div>`:"")+(cats.length?cats.map(c=>`<div class="sec"><h2>${esc(hi?c.name_hi:c.name_en)}</h2><div class="grid">${list.filter(m=>m.category_id===c.id).map(m=>dishCard(m,browse)).join("")}</div></div>`).join(""):`<p class="empty">${MENU.length?L.noDish:L.loading}</p>`)}
+  $("#menu").innerHTML=(cats.length?cats.map(c=>`<div class="sec"><h2>${esc(hi?c.name_hi:c.name_en)}</h2><div class="grid">${list.filter(m=>m.category_id===c.id).map(m=>dishCard(m,browse)).join("")}</div></div>`).join(""):`<p class="empty">${MENU.length?L.noDish:L.loading}</p>`)}
 const ddesc=m=>(ui.lang==="hi"&&m.desc_hi?m.desc_hi:m.desc_en)||"";
 const dtags=m=>(m.tags||[]).map(k=>`<span class="tag${k==="spicy"?" hot":""}">${t().tagN[k]||k}</span>`).join("");
 function dishCard(m,browse){const L=t();const inner=`<h3><span class="veg" title="Veg"></span>${esc(nm(m))}</h3>
@@ -327,9 +327,9 @@ function slotsFor(dateStr){const [oh,om]=(SET.open_time||"09:00").split(":").map
 const istDate=(off=0)=>new Date(Date.now()+off*864e5+5.5*36e5).toISOString().slice(0,10);
 function bookSheet(){const L=t(),max=SET.max_party||20;const d0=slotsFor(istDate()).length?istDate():istDate(1);
   openSheet(`<h2>${L.bkTitle}</h2><div style="display:grid;gap:8px;margin-top:8px">
-  <div class="tools"><label class="note" style="flex:1">${L.bkDate}<input class="field" id="bkDate" type="date" min="${istDate()}" max="${istDate(30)}" value="${d0}"></label>
-  <label class="note" style="flex:1">${L.bkTime}<select class="field" id="bkTime"></select></label>
-  <label class="note" style="flex:1">${L.bkGuests}<select class="field" id="bkGuests">${Array.from({length:max},(_,i)=>`<option value="${i+1}" ${i===1?"selected":""}>${i+1}</option>`).join("")}</select></label></div>
+  <div class="tools"><label class="note" style="flex:1 1 150px">${L.bkDate}<input class="field" id="bkDate" type="date" min="${istDate()}" max="${istDate(30)}" value="${d0}"></label>
+  <label class="note" style="flex:1 1 130px">${L.bkTime}<select class="field" id="bkTime"></select></label>
+  <label class="note" style="flex:1 1 90px">${L.bkGuests}<select class="field" id="bkGuests">${Array.from({length:max},(_,i)=>`<option value="${i+1}" ${i===1?"selected":""}>${i+1}</option>`).join("")}</select></label></div>
   ${custFields()}<label class="note" for="bkNote">${L.bkNote}</label><input class="field" id="bkNote" maxlength="300">
   <button class="big" type="button" id="bkSend">${L.bkSend}</button></div>`);
   const fill=()=>{const s=slotsFor($("#bkDate").value);$("#bkTime").innerHTML=s.length?s.map(x=>`<option value="${x}" ${x==="20:00"?"selected":""}>${tm12(x)}</option>`).join(""):`<option value="">${L.bkNoSlots}</option>`};fill();$("#bkDate").onchange=fill;
@@ -562,7 +562,7 @@ function renderOwner(){const L=t(),hi=ui.lang==="hi";
     ${S.inv.length?`<h3 style="font-size:15px;margin-top:12px">${L.join.codesH}</h3>${S.inv.map(i=>`<div class="item"><span>${esc(i.name)} <span class="note">· ${L.roles[i.role]}</span></span><span class="note">${i.used_by?L.join.used:i.revoked?L.join.revoked:`${L.join.waiting} <button class="ghost" type="button" data-revinv="${i.id}">${L.cancel}</button>`}</span></div>`).join("")}`:""}</div>`:""}</div>`;h+=`<div class="panel" style="margin-top:16px"><h2>${L.accessH}</h2>${L.accessRows.map(r=>`<div class="item" style="display:block"><div>${r[0]}</div><div class="acts" style="margin-top:6px">${r.slice(1).map((c,i)=>c.startsWith("✓")?`<span class="tag j">✓ ${L.accessCols[i+1]}${c.slice(1)}</span>`:"").join("")}</div></div>`).join("")}<p class="note">${L.loginNote}</p></div>`;}
   else if(ui.otab==="fb"){h+=`<div class="panel"><h2>${L.oTabs.fb}</h2>${S.fb.map(f=>`<div class="item" style="display:block"><div>${esc(f.message)}</div><div class="note">${esc(f.table_no||"")} · ${new Date(f.created_at).toLocaleString("en-IN")}</div></div>`).join("")||`<p class="empty">${L.noFb}</p>`}</div>`}
   else{const s=SET;h+=`<div class="panel" style="max-width:640px"><h2>${L.setH}</h2><div style="display:grid;gap:8px">
-    <div class="tools"><label class="note" style="flex:1">${L.open}<input class="field" id="stOpen" type="time" value="${esc((s.open_time||"").slice(0,5))}"></label><label class="note" style="flex:1">${L.close}<input class="field" id="stClose" type="time" value="${esc((s.close_time||"").slice(0,5))}"></label></div>
+    <div class="tools"><label class="note" style="flex:1 1 150px">${L.open}<input class="field" id="stOpen" type="time" value="${esc((s.open_time||"").slice(0,5))}"></label><label class="note" style="flex:1 1 150px">${L.close}<input class="field" id="stClose" type="time" value="${esc((s.close_time||"").slice(0,5))}"></label></div>
     <label class="note">${L.maxParty}<input class="field" id="stMax" type="number" min="1" max="100" value="${esc(s.max_party)}"></label>
     <label class="note">${L.phone}<input class="field" id="stPhone" type="tel" value="${esc(s.phone||"")}"></label><label class="note">${L.wa}<input class="field" id="stWa" type="tel" value="${esc(s.whatsapp||"")}"></label>
     <label class="note">${L.upiId}<input class="field" id="stUpi" value="${esc(s.upi_id||"")}" placeholder="annapurna@okaxis"></label>
@@ -929,7 +929,7 @@ function supSheet(){const L=t();openSheet(`<h2>${L.dl.addDealer}</h2><div style=
 function billSheetDl(supId){const L=t();if(!S.sup.length)return supSheet();
   openSheet(`<h2>${L.dl.newBill}</h2><div style="display:grid;gap:8px;margin-top:8px">
   <label class="note">${L.dl.dealer}<select class="field" id="bSup">${supOptions(supId||S.sup[0].id)}</select></label>
-  <div class="tools"><label class="note" style="flex:1">${L.dl.billNo}<input class="field" id="bNo" maxlength="40"></label><label class="note" style="flex:1">${L.bkDate}<input class="field" id="bDate" type="date" value="${istDate()}" max="${istDate(1)}"></label></div>
+  <div class="tools"><label class="note" style="flex:1">${L.dl.billNo}<input class="field" id="bNo" maxlength="40"></label><label class="note" style="flex:1 1 150px">${L.bkDate}<input class="field" id="bDate" type="date" value="${istDate()}" max="${istDate(1)}"></label></div>
   <div id="bRows"></div><button class="ghost" type="button" id="bAddRow">+ ${L.dl.addRow}</button>
   <details><summary class="note" style="cursor:pointer">${L.dl.newStockItem}</summary><div class="tools" style="margin-top:6px"><input class="field" id="bNiName" placeholder="${L.item}" style="flex:2"><input class="field" id="bNiUnit" placeholder="${L.unit} (kg, L, pcs)" style="flex:1"><button class="ghost" type="button" id="bNiAdd">${L.addItem}</button></div></details>
   <div class="sum"><b>${L.dl.billTotal}</b><b class="num" id="bTotal">₹0</b></div>

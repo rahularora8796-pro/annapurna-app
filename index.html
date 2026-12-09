@@ -251,6 +251,14 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
  .dsDock{grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);align-items:center;padding:16px 28px}.dsLinks{grid-column:1}
 }
 
+/* install bar on narrow phones: text gets the full width, Install button on its own row */
+@media(max-width:520px){.instin{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:8px}.instin img{grid-column:1;grid-row:1}.instin span{grid-column:2;grid-row:1}.instin .instx{grid-column:3;grid-row:1}.instin .big{grid-column:1/-1;grid-row:2;width:100%}}
+/* header never overlaps: brand name shrinks first, pills keep their size */
+.brand{min-width:0}.brand>div{min-width:0}.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar>.pill,.bar>.roleb,.bar>.tableTag{flex:none}
+@media(max-width:400px){.brand h1{font-size:19px}.bar>.pill{padding:6px 10px}.roleb{padding:4px 8px}.tableTag{padding:6px 10px;font-size:13px}}
+.timer{flex:none;white-space:nowrap}
+body:has(#sndBar) main{padding-bottom:84px}
 /* in-app table QR scanner */
 .scanPanel{border:2px solid var(--maroon)}
 .scanBtn{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -366,6 +374,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <div class="toast" id="toast" role="status"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>
