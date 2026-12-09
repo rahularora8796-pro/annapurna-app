@@ -259,7 +259,14 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 @media(max-width:400px){.brand h1{font-size:19px}.bar:has(.roleb:not([hidden])) .brand h1{font-size:17px}.bar:has(.roleb:not([hidden])) .brand svg{width:32px;height:32px}header .modes button{padding:10px 5px;font-size:13.5px}header .modes{justify-content:space-between}.bar>.pill{padding:6px 10px}.roleb{padding:4px 8px}.tableTag{padding:6px 10px;font-size:13px}}
 .timer{flex:none;white-space:nowrap}
 body:has(#sndBar) main{padding-bottom:84px}
-@media(max-width:340px){header .modes button{padding:10px 4px;font-size:12px}.bar:has(.roleb:not([hidden])) .brand h1{font-size:15px}}
+@media(max-width:340px){header .modes button{padding:10px 4px;font-size:12px}.bar .brand h1,.bar:has(.roleb:not([hidden])) .brand h1{font-size:15.5px}.bar .brand svg{width:30px;height:30px}.bar{gap:6px}.tableTag{padding:5px 9px;font-size:12.5px}.bar>.pill{padding:5px 9px;font-size:13px}}
+/* form rows: fields line up even when one label wraps; purchase bill rows stack on phones */
+.tools:has(>label.note){align-items:flex-end}
+.brow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:end;margin-bottom:6px}
+@media(max-width:480px){.brow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;padding-bottom:8px;border-bottom:1px solid var(--line)}.brow>label:first-child{grid-column:1/-1}}
+/* P&L day table becomes one card per day on phones (no side scrolling) */
+@media(max-width:600px){.pltab thead{display:none}.pltab,.pltab tbody{display:block;width:100%}.pltab tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.pltab td{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border:0;text-align:right}.pltab td::before{content:attr(data-l);color:var(--soft);font-weight:500;text-align:left}.pltab td:first-child{grid-column:1/-1;font-weight:600;color:var(--ink)}.pltab td:first-child::before{content:none}}
+@media(max-width:400px){.pltab tr{grid-template-columns:1fr}}
 /* in-app table QR scanner */
 .scanPanel{border:2px solid var(--maroon)}
 .scanBtn{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -375,6 +382,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <div class="toast" id="toast" role="status"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="app.js?v=48"></script>
+<script src="app.js?v=50"></script>
 </body>
 </html>
