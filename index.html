@@ -256,9 +256,10 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 /* header never overlaps: brand name shrinks first, pills keep their size */
 .brand{min-width:0}.brand>div{min-width:0}.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar>.pill,.bar>.roleb,.bar>.tableTag{flex:none}
-@media(max-width:400px){.brand h1{font-size:19px}.bar>.pill{padding:6px 10px}.roleb{padding:4px 8px}.tableTag{padding:6px 10px;font-size:13px}}
+@media(max-width:400px){.brand h1{font-size:19px}.bar:has(.roleb:not([hidden])) .brand h1{font-size:17px}.bar:has(.roleb:not([hidden])) .brand svg{width:32px;height:32px}header .modes button{padding:10px 5px;font-size:13.5px}header .modes{justify-content:space-between}.bar>.pill{padding:6px 10px}.roleb{padding:4px 8px}.tableTag{padding:6px 10px;font-size:13px}}
 .timer{flex:none;white-space:nowrap}
 body:has(#sndBar) main{padding-bottom:84px}
+@media(max-width:340px){header .modes button{padding:10px 4px;font-size:12px}.bar:has(.roleb:not([hidden])) .brand h1{font-size:15px}}
 /* in-app table QR scanner */
 .scanPanel{border:2px solid var(--maroon)}
 .scanBtn{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -374,6 +375,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <div class="toast" id="toast" role="status"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="app.js?v=47"></script>
+<script src="app.js?v=48"></script>
 </body>
 </html>
