@@ -281,15 +281,18 @@ h3 + .item{margin-top:6px}
 .qty button{display:grid;place-items:center;font-size:18px;line-height:1;color:var(--ink)}
 .qty button.rm{color:var(--maroon)}.qty button.rm svg{width:18px;height:18px}
 .addMore{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:12px;text-decoration:none;font-family:var(--h);font-weight:600;width:100%}
-#langBtn .lgS{display:none}
-/* header "Download app" button: icon + label; label hides on narrow phones so the name never gets cut */
-.dlBtn{padding:6px 12px;font-weight:600}.dlBtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dlBtn .dlS{display:none}
-@media(max-width:480px){.dlBtn{padding:6px 12px 6px 10px;gap:4px}.dlBtn #dlLab{display:none}.dlBtn .dlS{display:inline}}
-@media(max-width:374px){.dlBtn{padding:0;width:36px;justify-content:center}.dlBtn .dlS{display:none}}
-@media(max-width:480px){header .bar{gap:6px}.brand{gap:6px}#langBtn .lgL{display:none}#langBtn .lgS{display:inline}.brand svg{width:32px;height:32px}.tableTag .tlw{display:none}.tableTag::before{content:"T"}}
+#langBtn .lgL{display:none}
+/* header "Download app" button: same look everywhere (icon + App), T1 and EN everywhere */
+.dlBtn{padding:6px 12px 6px 10px;gap:4px;font-weight:600}.dlBtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dlBtn #dlLab{display:none}
+.tableTag .tlw{display:none}.tableTag::before{content:"T"}
+@media(max-width:480px){header .bar{gap:6px}.brand{gap:6px}.brand svg{width:32px;height:32px}}
 @media(min-width:401px) and (max-width:480px){.bar:has(.roleb:not([hidden])) .brand h1{font-size:19px}}
-@media(max-width:340px){header .bar{gap:4px}.bar>.pill{padding:6px 8px}.roleb{padding:4px 6px;font-size:12px}.dlBtn{width:34px;padding:0}}
+@media(max-width:400px){header .bar>.dlBtn{padding:6px 9px 6px 7px;gap:3px;font-size:13px}.dlBtn svg{width:18px;height:18px}}
+@media(max-width:370px){header .bar>.roleb{padding:3px 7px;font-size:12px}header .bar>.dlBtn{padding:6px 7px 6px 5px;font-size:12.5px}header .bar>#langBtn{padding:6px 8px}}
+@media(min-width:341px) and (max-width:370px){header .bar .brand h1{font-size:20px}}
+@media(max-width:340px){.bar:has(.roleb:not([hidden]))>.dlBtn{padding:0;width:36px;justify-content:center}.bar:has(.roleb:not([hidden]))>.dlBtn .dlS{display:none}}
+@media(max-width:340px){header .bar{gap:4px}.bar>.pill{padding:6px 8px}.roleb{padding:3px 5px;font-size:11.5px}.dlBtn{padding:6px 7px 6px 5px}.bar:has(.roleb:not([hidden])) .brand h1{font-size:16px}}
 /* in-app table QR scanner */
 .scanPanel{border:2px solid var(--maroon)}
 .scanBtn{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -407,6 +410,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <div class="toast" id="toast" role="status"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="app.js?v=57"></script>
+<script src="app.js?v=58"></script>
 </body>
 </html>
