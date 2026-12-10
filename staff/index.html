@@ -259,6 +259,11 @@ main .hero + .panel,main .panel + .panel,main .panel + .hero,main .hero + .hero,
 /* market QR posters */
 .qpK{margin:6px 0 10px}@media(max-width:600px){.qpK{grid-template-columns:repeat(2,1fr)}}.qpRow>span:first-child{flex:1 1 240px;min-width:0}.qpBtns{display:flex;gap:8px;flex-wrap:wrap}.qpBtns .ghost{min-height:44px}
 #posterWel .posterWel{margin:0 0 18px;border:2px solid var(--maroon)}
+/* install bar / poster panel before the drinks showcase: no negative pull-up (it hid the card's bottom edge) */
+#instBar:not([hidden]) + #guestBox > .ds,#posterWel:not(:empty) + .ds{margin-top:0}
+/* small heading right above a list row: keep a gap; status tags inside a text line: grow the line instead of spilling onto the next */
+h3 + .item{margin-top:6px}
+.item .tag{display:inline-block;vertical-align:middle;line-height:1.35}
 /* in-app table QR scanner */
 .scanPanel{border:2px solid var(--maroon)}
 .scanBtn{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -376,6 +381,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=54"></script>
+<script src="../app.js?v=55"></script>
 </body>
 </html>
