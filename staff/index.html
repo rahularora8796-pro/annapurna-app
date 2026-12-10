@@ -268,6 +268,15 @@ h3 + .item{margin-top:6px}
 .qty button{display:grid;place-items:center;font-size:18px;line-height:1;color:var(--ink)}
 .qty button.rm{color:var(--maroon)}.qty button.rm svg{width:18px;height:18px}
 .addMore{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:12px;text-decoration:none;font-family:var(--h);font-weight:600;width:100%}
+#langBtn .lgS{display:none}
+/* header "Download app" button: icon + label; label hides on narrow phones so the name never gets cut */
+.dlBtn{padding:6px 12px;font-weight:600}.dlBtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dlBtn .dlS{display:none}
+@media(max-width:480px){.dlBtn{padding:6px 12px 6px 10px;gap:4px}.dlBtn #dlLab{display:none}.dlBtn .dlS{display:inline}}
+@media(max-width:374px){.dlBtn{padding:0;width:36px;justify-content:center}.dlBtn .dlS{display:none}}
+@media(max-width:480px){header .bar{gap:6px}.brand{gap:6px}#langBtn .lgL{display:none}#langBtn .lgS{display:inline}.brand svg{width:32px;height:32px}.tableTag .tlw{display:none}.tableTag::before{content:"T"}}
+@media(min-width:401px) and (max-width:480px){.bar:has(.roleb:not([hidden])) .brand h1{font-size:19px}}
+@media(max-width:340px){header .bar{gap:4px}.bar>.pill{padding:6px 8px}.roleb{padding:4px 6px;font-size:12px}.dlBtn{width:34px;padding:0}}
 /* in-app table QR scanner */
 .scanPanel{border:2px solid var(--maroon)}
 .scanBtn{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -346,6 +355,7 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
     </a>
     <span class="tableTag" id="tableTag"><span id="tLab"></span></span>
     <span class="roleb" id="roleTag" hidden></span>
+    <button class="pill dlBtn" id="dlBtn" type="button" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span id="dlLab"></span><span class="dlS" id="dlS"></span></button>
     <button class="pill" id="langBtn" type="button"></button>
   </div>
   <nav class="modes" role="tablist" aria-label="Staff sections" id="staffTabs"></nav>
@@ -385,6 +395,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=56"></script>
+<script src="../app.js?v=57"></script>
 </body>
 </html>
