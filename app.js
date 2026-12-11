@@ -176,6 +176,7 @@ function zoomSheet(id){const m=byId(id),L=t();if(!m)return;openSheet(`<div class
 /* smart add-ons: what people actually order together, else simple pairing rules */
 const BEV=["cold","shakes","mocktail","icetea","hotbev"],FOOD=["sandwich","pizza","bread","maggi","fries","chinese","roti","dal","sabzi","paneer","rice","sides","thali"];
 function suggestions(){if(!ui.cart.length)return[];const inCart=new Set(ui.cart.map(c=>c.id)),cats=new Set(ui.cart.map(c=>byId(c.id)?.category_id));const out=[],add=id=>{const m=byId(id);if(m&&m.available&&!m.archived&&!inCart.has(id)&&!out.includes(id))out.push(id)};
+  if(ui.cart.some(c=>/paratha/i.test(byId(c.id)?.name_en||"")))add("dahi10");
   ui.cart.forEach(c=>(PAIRS[c.id]||[]).forEach(add));
   const best=cat=>MENU.filter(m=>m.category_id===cat&&m.available&&!m.archived).sort((a,b)=>(b.image_url?1:0)-(a.image_url?1:0)||a.sort-b.sort)[0]?.id;
   const hasBev=[...cats].some(c=>BEV.includes(c)),hasFood=[...cats].some(c=>FOOD.includes(c));
