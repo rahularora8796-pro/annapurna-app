@@ -85,7 +85,7 @@ const PSL={en:{title:"Monthly Thali Pass",offer:(m,p)=>`${m} Regular Thali for $
   how:["Ask for the pass here.",p=>`Pay ${p} at the counter, by cash or UPI. Staff starts your pass.`,"Scan your table QR and order Regular Thali with the same mobile number: it is ₹0."],
   rules:(m,d,pd)=>`${m} Regular Thali · valid ${d} days from the day it starts · up to ${pd} a day · only Regular Thali · thalis not taken within ${d} days lapse.`,
   send:"Ask for the pass",sentT:"Request sent",sentMsg:p=>`Pay ${p} at the counter (cash or UPI). As soon as staff starts your pass, Regular Thali on your mobile number is ₹0.`,ok:"OK",
-  tag:"Pass",free:n=>`Thali Pass: ${n} free`,doneT:"Order sent to the kitchen",doneMsg:l=>`Nothing to pay: Thali Pass.${l!=null?` ${l} thali left.`:""} Enjoy your meal!`,zeroBill:"₹0 · Thali Pass",
+  tag:"Pass",free:(n,p,pr)=>`<span class="nw">Thali Pass: ${n} free</span>`+(p?` · <span class="nw">${p} × ${pr}</span>`:""),doneT:"Order sent to the kitchen",doneMsg:l=>`Nothing to pay: Thali Pass.${l!=null?` ${l} thali left.`:""} Enjoy your meal!`,zeroBill:"₹0 · Thali Pass",
   tab:"Thali Pass",plan:(p,m,d,pd)=>`${p} · ${m} Regular Thali · ${d} days · up to ${pd} a day`,off:"Turned off",newBtn:"+ New pass at the counter",reqH:n=>`Requests (${n})`,
   reqNote:(p,d)=>`Take ${p}, then tap how it was paid. The pass starts at once and runs ${d} days.`,cashOk:"Cash received",upiOk:"UPI received",remove:"Remove",
   actH:n=>`Running passes (${n})`,left:(l,m)=>`${l} of ${m} left`,till:d=>`till ${d}`,todayN:(n,pd)=>`today ${n}/${pd}`,endH:"Finished or cancelled recently",none:"No running passes yet",noReq:"No new requests",
@@ -97,7 +97,7 @@ const PSL={en:{title:"Monthly Thali Pass",offer:(m,p)=>`${m} Regular Thali for $
   how:["यहाँ पास माँगें।",p=>`काउंटर पर ${p} दें, कैश या UPI से। स्टाफ़ पास चालू करेगा।`,"टेबल का QR स्कैन करके उसी मोबाइल नंबर से रेगुलर थाली ऑर्डर करें: ₹0 लगेगा।"],
   rules:(m,d,pd)=>`${m} रेगुलर थाली · चालू होने के दिन से ${d} दिन · दिन में ${pd} तक · सिर्फ़ रेगुलर थाली · ${d} दिन में न ली गई थाली ख़त्म।`,
   send:"पास माँगें",sentT:"रिक्वेस्ट भेज दी",sentMsg:p=>`काउंटर पर ${p} दें (कैश या UPI)। स्टाफ़ के पास चालू करते ही आपके मोबाइल नंबर पर रेगुलर थाली ₹0।`,ok:"ठीक है",
-  tag:"पास",free:n=>`थाली पास: ${n} फ़्री`,doneT:"ऑर्डर किचन में गया",doneMsg:l=>`कुछ नहीं देना: थाली पास।${l!=null?` ${l} थाली बाक़ी।`:""} खाने का मज़ा लें!`,zeroBill:"₹0 · थाली पास",
+  tag:"पास",free:(n,p,pr)=>`<span class="nw">थाली पास से ${n} फ़्री</span>`+(p?` · <span class="nw">${p} × ${pr}</span>`:""),doneT:"ऑर्डर किचन में गया",doneMsg:l=>`कुछ नहीं देना: थाली पास।${l!=null?` ${l} थाली बाक़ी।`:""} खाने का मज़ा लें!`,zeroBill:"₹0 · थाली पास",
   tab:"थाली पास",plan:(p,m,d,pd)=>`${p} · ${m} रेगुलर थाली · ${d} दिन · दिन में ${pd} तक`,off:"बंद है",newBtn:"+ काउंटर पर नया पास",reqH:n=>`रिक्वेस्ट (${n})`,
   reqNote:(p,d)=>`${p} लें, फिर दबाएँ कैसे मिला। पास तुरंत चालू होगा और ${d} दिन चलेगा।`,cashOk:"कैश मिला",upiOk:"UPI मिला",remove:"हटाएँ",
   actH:n=>`चालू पास (${n})`,left:(l,m)=>`${m} में से ${l} बाक़ी`,till:d=>`${d} तक`,todayN:(n,pd)=>`आज ${n}/${pd}`,endH:"हाल में ख़त्म या कैंसल",none:"अभी कोई चालू पास नहीं",noReq:"कोई नई रिक्वेस्ट नहीं",
@@ -266,7 +266,7 @@ function syncBack(){const b=$("#hBack");if(b)b.hidden=!(ui.mode==="guest"&&!ui.t
 function renderCart(){syncBack();if(!ui.cart.length)SUGG_SHOWN.clear();if(ui.online){$("#cartbar").style.display="";return renderCartOnline()}if(!ui.table){$("#cartcol").innerHTML="";$("#cartbar").style.display="none";return}$("#cartbar").style.display="";
   const L=t(),sub=netSub(),PF=passFree(ui.cart),cnt=ui.cart.reduce((s,i)=>s+i.qty,0),mine=ui.status.orders,billSub=mine.reduce((s,o)=>s+o.subtotal,0);
   let h=`<div class="panel"><h2>${L.cart} · ${esc(ui.table)}</h2>${CUST&&CUST.name&&CUST.phone?`<p class="note" style="margin:-4px 0 8px">${esc(L.asWho(CUST.name,maskP(CUST.phone)))} · <button type="button" id="whoBtn" class="link">${L.change}</button></p>`:""}`;
-  h+=ui.cart.length?ui.cart.map((c,i)=>`<div class="line"><div>${esc(nm(byId(c.id)))}${c.dealFrom?` <span class="tag">${L.deal}</span>`:""}${PF[i]?` <span class="tag passTag">${ps().free(PF[i])}</span>`:""}</div>
+  h+=ui.cart.length?ui.cart.map((c,i)=>`<div class="line"><div>${esc(nm(byId(c.id)))}${c.dealFrom?` <span class="tag">${L.deal}</span>`:""}${PF[i]?`<div class="passNote">${ps().free(PF[i],c.qty-PF[i],rs(c.price))}</div>`:""}</div>
     ${qtyCtl(c,i,"")}<div class="num">${rs(c.price*(c.qty-PF[i]))}</div></div>`).join("")+suggHtml("")+
     `<div class="sum"><b>${L.total}</b><b class="num">${rs(sub)}</b></div><button class="big" type="button" id="placeBtn">${L.tb.go(rs(sub))}</button>`:`<p class="empty">${L.empty}</p>`;
   h+=`<div class="quick"><button class="ghost" type="button" data-call="waiter">${L.waiter}</button><button class="ghost" type="button" data-call="paani">${L.water}</button><button class="ghost" type="button" id="fbOpen"${mine.length?"":" disabled"}>${L.tb.fb}</button></div>`;
@@ -312,7 +312,7 @@ function renderTC(){const L=t(),B=L.tb,sub=netSub(),PF=passFree(ui.cart),pv=TCPV
   if(!ui.cart.length){closeSheet();renderCart();return}
   const keepCode=(($("#tcCode")||{}).value||ui.bill.code||""),keepPts=!!($("#tcPts")&&$("#tcPts").checked);
   const prev=pv&&pv.subtotal?pv.subtotal:0,pts=pv&&pv.points?pv.points:0;
-  box.innerHTML=`${ui.cart.map((c,i)=>`<div class="line"><div>${esc(nm(byId(c.id)))}${c.dealFrom?` <span class="tag">${L.deal}</span>`:""}${PF[i]?` <span class="tag passTag">${ps().free(PF[i])}</span>`:""}</div>${qtyCtl(c,i,"tc")}<div class="num">${rs(c.price*(c.qty-PF[i]))}</div></div>`).join("")}
+  box.innerHTML=`${ui.cart.map((c,i)=>`<div class="line"><div>${esc(nm(byId(c.id)))}${c.dealFrom?` <span class="tag">${L.deal}</span>`:""}${PF[i]?`<div class="passNote">${ps().free(PF[i],c.qty-PF[i],rs(c.price))}</div>`:""}</div>${qtyCtl(c,i,"tc")}<div class="num">${rs(c.price*(c.qty-PF[i]))}</div></div>`).join("")}
   ${suggHtml("tc")}<a class="ghost addMore" href="#menu" id="tcMore">${B.addMore}</a>
   ${prev?`<div class="line" style="grid-template-columns:1fr auto"><span>${B.earlier}</span><span class="num">${rs(prev)}</span></div>`:""}
   <div class="tools" style="margin-top:10px"><input class="field" id="tcCode" placeholder="${L.offerCode}" style="flex:1;text-transform:uppercase" maxlength="20" value="${esc(keepCode)}"></div>
