@@ -1,6 +1,6 @@
 // Annapurna push notifications.
 // action "key": returns the public key the browser needs to subscribe.
-// action "staff": called by the database (x-push-key) for a new order or table call; rings staff phones.
+// action "staff": called by the database (x-push-key) for a new order, table call or Thali Pass request; rings staff phones.
 // action "send": staff send order updates to one order's customer (order_id / online_id / booking phone);
 //                only the owner can send offers to everyone or to a group of phone numbers.
 // The VAPID key pair is created here on first use and kept in public.app_secrets (no API access).
@@ -42,7 +42,7 @@ async function ready() {
 const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
 // Staff alert: who hears what.
-const ROLES: Record<string, string[]> = { order: ["owner", "manager", "kitchen", "waiter"], call: ["owner", "manager", "waiter"] };
+const ROLES: Record<string, string[]> = { order: ["owner", "manager", "kitchen", "waiter"], call: ["owner", "manager", "waiter"], pass: ["owner", "manager"] };
 const CALL: Record<string, string> = { waiter: "calls the waiter", paani: "wants water", bill: "will pay cash at the counter", upi: "paid online, please check" };
 // deno-lint-ignore no-explicit-any
 async function staffAlert(req: Request, b: any) {
@@ -56,7 +56,10 @@ async function staffAlert(req: Request, b: any) {
     if (b.online_id) { title = `Online order #${clean(b.online_id, 10)} to cook`; text = clean(b.name, 40); tag = "o" + b.id; url = "./staff/#kitchen"; }
     else { title = `New order · Table ${clean(b.table_no, 10)}`; text = [`Round ${clean(b.round, 4)}`, clean(b.name, 40)].filter(Boolean).join(" · "); tag = "o" + b.id; url = "./staff/#kitchen"; }
   } else if (kind === "call") {
-    title = `Table ${clean(b.table_no, 10)} ${CALL[String(b.call)] || "needs you"}`; text = b.amount ? `₹${clean(b.amount, 8)}` : ""; tag = "c" + b.id; url = "./staff/#floor";
+    title = `Table ${clean(b.table_no, 10)} ${CALL[String(b.call)] || "needs you"}`; text = b.amount ? `₹${clean(b.amount, 8)}` : (b.amount === 0 && b.call === "bill" ? "₹0 · nothing to collect (Thali Pass)" : ""); tag = "c" + b.id; url = "./staff/#floor";
+    if (b.amount === 0 && b.call === "bill") title = `Table ${clean(b.table_no, 10)} is done (₹0 bill)`;
+  } else if (kind === "pass") {
+    title = "New Thali Pass request"; text = [clean(b.name, 40), b.amount ? `₹${clean(b.amount, 8)} to collect` : ""].filter(Boolean).join(" · "); tag = "p" + b.id; url = "./staff/#pass";
   }
 
   const { data: staff } = await admin.from("staff").select("user_id").eq("active", true).in("role", roles);

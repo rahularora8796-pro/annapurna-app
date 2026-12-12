@@ -275,7 +275,7 @@ main .hero + .panel,main .panel + .panel,main .panel + .hero,main .hero + .hero,
 /* install bar / poster panel before the drinks showcase: no negative pull-up (it hid the card's bottom edge) */
 #instBar:not([hidden]) + #guestBox > .ds,#posterWel:not(:empty) + .ds{margin-top:0}
 /* small heading right above a list row: keep a gap; status tags inside a text line: grow the line instead of spilling onto the next */
-h3 + .item{margin-top:6px}
+h3 + .item,h3 + .round{margin-top:6px}
 .item .tag{display:inline-block;vertical-align:middle;line-height:1.35}
 /* cart / checkout: remove button at qty 1, add-more link */
 .qty button{display:grid;place-items:center;font-size:18px;line-height:1;color:var(--ink)}
@@ -293,6 +293,18 @@ h3 + .item{margin-top:6px}
 @media(min-width:341px) and (max-width:370px){header .bar .brand h1{font-size:20px}}
 @media(max-width:340px){.bar:has(.roleb:not([hidden]))>.dlBtn{padding:0;width:36px;justify-content:center}.bar:has(.roleb:not([hidden]))>.dlBtn .dlS{display:none}}
 @media(max-width:340px){header .bar{gap:4px}.bar>.pill{padding:6px 8px}.roleb{padding:3px 5px;font-size:11.5px}.dlBtn{padding:6px 7px 6px 5px}.bar:has(.roleb:not([hidden])) .brand h1{font-size:16px}}
+/* Regular Thali monthly pass */
+.passCard{background:var(--white);border:2px solid var(--maroon);margin:0 0 14px}
+#home .passCard{margin:14px 0 0}
+.passCard .pcTop{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.passCard .pcTop>div{flex:1 1 220px;min-width:0}
+.passCard h3{margin:0;font-size:18px;color:var(--maroon)}
+.passCard .pcOffer{margin:2px 0 0;font-family:var(--h);font-weight:600;font-size:16px}
+.passCard .big{width:auto;padding:0 20px;flex:0 0 auto}
+.passCard .pcMine{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.passHow{margin:4px 0 8px;padding-left:20px}.passHow li{margin:4px 0}
+.tag.passTag{background:var(--maroon);color:var(--white);white-space:nowrap}
+@media (max-width:400px){.passCard .big{width:100%}}
 /* in-app table QR scanner */
 .scanPanel{border:2px solid var(--maroon)}
 .scanBtn{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -410,6 +422,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <div class="toast" id="toast" role="status"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="app.js?v=61"></script>
+<script src="app.js?v=62"></script>
 </body>
 </html>
