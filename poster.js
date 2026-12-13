@@ -49,7 +49,7 @@ body{font-family:Hind,sans-serif;color:#33190C;-webkit-print-color-adjust:exact;
 @media screen{body{padding:8mm 0;background:#EFE3D7}.page{box-shadow:0 0 0 .3mm #E1CDBE}}
 @media print{body{padding:0;background:#F7F0E6}.page{box-shadow:none}}
 </style></head><body><div class="page">
-<div class="top"><div class="mark">${MARK}</div><div class="name">Annapurna</div><div class="hi">अन्नपूर्णा</div><div class="tag">${VEG}PURE VEG CAFÉ</div></div>
+<div class="top"><div class="mark">${MARK}</div><div class="name">Annapurna</div><div class="hi">अन्नपूर्णा</div><div class="tag">${VEG}PURE VEG CAFE</div></div>
 <div class="mid">
 <div class="hd"><div class="head">घर जैसा खाना, कैफ़े जैसा मज़ा</div>
 <div class="sub">Home-style thalis, coffee &amp; shakes · 100% veg</div>
