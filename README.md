@@ -3,10 +3,10 @@
 Pure veg family restaurant & cafe, Metro Tower, Vijay Nagar, Indore.
 
 ## Links
-- Home / ads landing page (menu, table booking, call, WhatsApp, directions, install app): `https://rahularora8796-pro.github.io/annapurna-app/`
-- Direct booking link (bio, ads, WhatsApp): `https://rahularora8796-pro.github.io/annapurna-app/?book=1`
+- Home / ads landing page (menu, table booking, call, WhatsApp, directions, install app): `https://annapurnaindore.com/`
+- Direct booking link (bio, ads, WhatsApp): `https://annapurnaindore.com/?book=1`
 - Table QR: Owner → Tables & QR → Print QR cards. Har table ka QR alag aur secret hai (`?t=…`). Purana `?table=4` link ab order nahi leta, taaki koi ghar baithe galat table pe order na kar sake.
-- **Staff / Owner app (alag app, customers ko nahi dikhta):** `https://rahularora8796-pro.github.io/annapurna-app/staff/` — sirf code se login, phone pe "Annapurna Staff" naam se install hota hai.
+- **Staff / Owner app (alag app, customers ko nahi dikhta):** `https://annapurnaindore.com/staff/` — sirf code se login, phone pe "Annapurna Staff" naam se install hota hai.
 
 ## Ads ke links (performance marketing)
 Har ad / post ke link mein source aur campaign daalo, taaki Owner → Marketing mein dikhe kaun customer kahan se aaya:
