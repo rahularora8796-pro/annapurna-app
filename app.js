@@ -253,29 +253,41 @@ function zoomSheet(id){const m=byId(id),L=t();if(!m)return;openSheet(`<div class
   if($("#zAdd"))$("#zAdd").onclick=()=>{closeSheet();askAdd(id)};track("ViewContent",{content_ids:[id],content_type:"product",value:m.price,currency:"INR"})}
 /* smart add-ons: what people actually order together, else simple pairing rules */
 const BEV=["cold","shakes","mocktail","icetea","hotbev"],FOOD=["sandwich","pizza","bread","maggi","fries","chinese","roti","dal","sabzi","paneer","rice","sides","thali"];
-function suggestions(){if(!ui.cart.length)return[];const inCart=new Set(ui.cart.map(c=>c.id)),cats=new Set(ui.cart.map(c=>byId(c.id)?.category_id));const out=[],add=id=>{const m=byId(id);if(m&&m.available&&!m.archived&&!inCart.has(id)&&!out.includes(id))out.push(id)};
-  if(ui.cart.some(c=>/paratha/i.test(byId(c.id)?.name_en||"")))add("dahi10");
-  ui.cart.forEach(c=>(PAIRS[c.id]||[]).forEach(add));
-  const best=cat=>MENU.filter(m=>m.category_id===cat&&m.available&&!m.archived&&!isAddon(m)).sort((a,b)=>(b.image_url?1:0)-(a.image_url?1:0)||a.sort-b.sort)[0]?.id;
-  const hasBev=[...cats].some(c=>BEV.includes(c)),hasFood=[...cats].some(c=>FOOD.includes(c));
-  if(["dal","sabzi","paneer"].some(c=>cats.has(c))){if(!cats.has("roti")&&!cats.has("rice"))add(best("roti"));if(!cats.has("sides"))add(best("sides"))}
-  if(hasFood&&!hasBev){add(MENU.find(m=>/^cold coffee$/i.test(m.name_en)&&m.available&&!m.archived)?.id);["shakes","mocktail","hotbev"].forEach(c=>add(best(c)))}
-  if(hasBev&&!hasFood)["fries","bread","sandwich"].forEach(c=>add(best(c)));
-  if(hasFood&&hasBev&&!cats.has("dessert"))add(best("dessert"));
-  if(cats.has("maggi")||cats.has("sandwich"))add(best("fries"));
+function suggestions(){if(!ui.cart.length)return[];const inCart=new Set(ui.cart.map(c=>c.id)),items=ui.cart.map(c=>byId(c.id)).filter(Boolean),cats=new Set(items.map(m=>m.category_id));
+  const out=[],ok=m=>m&&m.available&&!m.archived,add=id=>{const m=byId(id);if(ok(m)&&!inCart.has(id)&&!out.includes(id))out.push(id)};
+  const pick=re=>MENU.find(m=>ok(m)&&re.test(m.name_en||""))?.id,has=re=>items.some(m=>re.test(m.name_en||""));
+  const best=cat=>MENU.filter(m=>m.category_id===cat&&ok(m)&&!isAddon(m)).sort((a,b)=>(b.image_url?1:0)-(a.image_url?1:0)||a.sort-b.sort)[0]?.id;
+  const hasBev=[...cats].some(c=>BEV.includes(c)),snack=["sandwich","pizza","bread","maggi","fries","chinese"].some(c=>cats.has(c)),meal=["dal","sabzi","paneer","rice","thali"].some(c=>cats.has(c)),curry=["dal","sabzi","paneer"].some(c=>cats.has(c));
+  // 1. what goes with this exact dish
+  if(has(/paratha/i))add("dahi10");
+  if(curry){if(!cats.has("roti")&&!cats.has("thali"))add(pick(/^tawa butter roti$/i)||best("roti"));if(!cats.has("rice")&&!cats.has("thali"))add(pick(/^jeera rice$/i)||best("rice"))}
+  if(cats.has("roti")&&!curry&&!cats.has("thali")&&has(/^tawa( butter)? roti$/i)){add(pick(/^dal tadka$/i));add(pick(/^paneer butter masala$/i))}
+  if(has(/biryani|pulao/i))add(pick(/^boondi raita$/i));
+  if(cats.has("rice")&&!curry&&has(/^(plain|jeera) rice$/i))add(pick(/^dal (fry|tadka)$/i));
+  if(meal&&!cats.has("sides"))add(pick(/^masala papad$/i)||best("sides"));
+  if(cats.has("chinese")&&has(/rice|noodles/i)&&!has(/manchurian/i))add(pick(/^gravy manchurian$/i));
+  if(cats.has("chinese")&&has(/manchurian/i)&&!has(/rice|noodles/i))add(pick(/^(veg )?hakka noodles$/i)||pick(/^fried rice$/i));
+  if(["sandwich","pizza","bread","maggi"].some(c=>cats.has(c))&&!cats.has("fries"))add(pick(/^peri peri fries$/i)||best("fries"));
+  // 2. what other guests ordered with it
+  ui.cart.forEach(c=>(PAIRS[c.id]||[]).forEach(id=>{const m=byId(id);if(m&&(BEV.includes(m.category_id)?!hasBev:true))add(id)}));
+  // 3. a drink with snacks, a snack with drinks
+  if(snack&&!hasBev){add(pick(/^cold coffee$/i));add(pick(/^virgin mojito$/i)||best("mocktail"))}
+  if(hasBev&&!snack&&!meal){add(pick(/^peri peri fries$/i)||best("fries"));add(pick(/^cheese balls$/i));add(best("sandwich"))}
   return out.slice(0,3)}
+// combo deals offered on a dish in the cart (shown in the cart, never as a pop-up)
+function cartDeals(){if(ui.online)return[];const inCart=new Set(ui.cart.map(c=>c.id));const out=[];ui.cart.forEach(c=>{const m=byId(c.id);if(!m||c.dealFrom||!m.pair_item_id)return;const pm=byId(m.pair_item_id);
+  if(pm&&pm.available&&!pm.archived&&!inCart.has(pm.id)&&!out.some(x=>x.id===pm.id))out.push({id:pm.id,src:m.id,price:m.pair_price})});return out.slice(0,2)}
 function addToCart(id,jain,dealFrom){const m=byId(id),L=t();if(!m)return;const src=dealFrom?byId(dealFrom):null;const price=src?src.pair_price:m.price;
   const key=id+(jain?"-j":"")+(src?"-d":"");const ex=ui.cart.find(c=>c.key===key);if(ex)ex.qty++;else ui.cart.push({key,id,qty:1,price,jain:!!jain,dealFrom:src?src.id:null});renderCart();
   track("AddToCart",{content_ids:[id],content_type:"product",value:price,currency:"INR"});
-  if(m.pair_item_id&&!src&&!ui.online){const pm=byId(m.pair_item_id);if(pm&&pm.available){toast(L.dealQ(nm(m),nm(pm),rs(m.pair_price)),{label:L.yes,fn:()=>addToCart(pm.id,false,m.id)});return}}
-  const sg=src?null:suggestions().find(x=>!SUGG_SHOWN.has(x));
-  if(sg&&(ui.table||ui.online)){SUGG_SHOWN.add(sg);const sm=byId(sg);toast(L.sgQ(nm(m),nm(sm),rs(sm.price)),{label:L.sgAdd,fn:()=>addToCart(sg)});return}
   toast(L.added(nm(m)))}
 const SUGG_SHOWN=new Set();
 function askAdd(id){if(byId(id))return addToCart(id,false)}
 const SI={new:0,cooking:1,ready:2,served:3};
 function qtyCtl(c,i,pfx){const L=t();return `<div class="qty"><button type="button" data-${pfx}dec="${i}" aria-label="${c.qty>1?"−":L.rmItem}" class="${c.qty>1?"":"rm"}">${c.qty>1?"−":ic("trash")}</button><span>${c.qty}</span><button type="button" data-${pfx}inc="${i}" aria-label="+">+</button></div>`}
-function suggHtml(pfx){const L=t(),sg=suggestions();return sg.length?`<h3 style="font-size:15px;margin-top:12px">${L.goes}</h3><div class="sugg">${sg.map(id=>{const m=byId(id);return `<button class="sg" type="button" data-${pfx}add="${esc(id)}">${m.image_url?`<img src="${esc(m.image_url)}" alt="" loading="lazy">`:`<span class="noimg">${esc(nm(m).slice(0,1))}</span>`}<div>${esc(nm(m))}<b>+ ${rs(m.price)}</b></div></button>`}).join("")}</div>`:""}
+function suggHtml(pfx){const L=t(),dl=cartDeals().slice(0,1),sg=suggestions().filter(id=>!dl.some(x=>x.id===id)),img=m=>m.image_url?`<img src="${esc(m.image_url)}" alt="" loading="lazy">`:`<span class="noimg">${esc(nm(m).slice(0,1))}</span>`;
+  const cards=dl.map(x=>{const m=byId(x.id);return `<button class="sg" type="button" data-${pfx}deal="${esc(x.id)}" data-src="${esc(x.src)}">${img(m)}<div>${esc(nm(m))} <span class="tag">${L.deal}</span><b>+ ${rs(x.price)}</b></div></button>`}).concat(sg.slice(0,3-dl.length).map(id=>{const m=byId(id);return `<button class="sg" type="button" data-${pfx}add="${esc(id)}">${img(m)}<div>${esc(nm(m))}<b>+ ${rs(m.price)}</b></div></button>`}));
+  return cards.length?`<h3 style="font-size:15px;margin-top:12px">${L.goes}</h3><div class="sugg">${cards.join("")}</div>`:""}
 function syncBack(){const b=$("#hBack");if(b)b.hidden=!(ui.mode==="guest"&&!ui.table&&(ui.online||ui.track))}
 function renderCart(){syncBack();syncMenuQty();if(!ui.cart.length)SUGG_SHOWN.clear();if(ui.online){$("#cartbar").style.display="";return renderCartOnline()}if(!ui.table){$("#cartcol").innerHTML="";$("#cartbar").style.display="none";return}$("#cartbar").style.display="";
   const L=t(),sub=netSub(),PF=passFree(ui.cart),cnt=ui.cart.reduce((s,i)=>s+i.qty,0),mine=ui.status.orders,billSub=mine.reduce((s,o)=>s+o.subtotal,0);
@@ -337,8 +349,8 @@ function renderTC(){const L=t(),B=L.tb,sub=netSub(),PF=passFree(ui.cart),pv=TCPV
   <button class="big" type="button" id="tcOnline"${SET.upi_id?"":" disabled"}>${B.online}</button>${SET.upi_id?"":`<p class="note" style="margin:0">${B.noOnline}</p>`}</div>`;
   $("#tcCash").onclick=()=>tcGo("cash");if(SET.upi_id)$("#tcOnline").onclick=()=>tcGo("upi");
   $("#tcMore").onclick=e=>{e.preventDefault();closeSheet();renderCart();const mn=$("#menu");if(mn)mn.scrollIntoView({behavior:"smooth"})};
-  box.querySelectorAll("[data-tcinc],[data-tcdec],[data-tcadd]").forEach(x=>x.onclick=()=>{const d=x.dataset;
-    if(d.tcinc!=null)ui.cart[+d.tcinc].qty++;else if(d.tcdec!=null){const c=ui.cart[+d.tcdec];c.qty--;if(c.qty<1)ui.cart.splice(+d.tcdec,1)}else if(d.tcadd)addToCart(d.tcadd);
+  box.querySelectorAll("[data-tcinc],[data-tcdec],[data-tcadd],[data-tcdeal]").forEach(x=>x.onclick=()=>{const d=x.dataset;
+    if(d.tcinc!=null)ui.cart[+d.tcinc].qty++;else if(d.tcdec!=null){const c=ui.cart[+d.tcdec];c.qty--;if(c.qty<1)ui.cart.splice(+d.tcdec,1)}else if(d.tcadd)addToCart(d.tcadd);else if(d.tcdeal)addToCart(d.tcdeal,false,d.src);
     renderCart();renderTC()})}
 async function tcGo(method){const L=t(),B=L.tb;document.querySelectorAll("#tcBody button,#tcBody input").forEach(x=>x.disabled=true);
   const code=(($("#tcCode")||{}).value||"").trim().toUpperCase(),usePts=!!($("#tcPts")&&$("#tcPts").checked);ui.bill.code=code;ui.bill.usePts=usePts;
@@ -1316,7 +1328,7 @@ document.addEventListener("change",async e=>{const d=e.target.dataset;
 document.addEventListener("click",async e=>{const a=e.target.closest("a[data-track]");if(a)track(a.dataset.track);
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   try{
-  if(d.c){ui.cat=d.c;renderMenu()}else if(d.add)askAdd(d.add);else if(d.zoom)zoomSheet(d.zoom)
+  if(d.c){ui.cat=d.c;renderMenu()}else if(d.add)askAdd(d.add);else if(d.deal)addToCart(d.deal,false,d.src);else if(d.zoom)zoomSheet(d.zoom)
   else if(d.inc){ui.cart[+d.inc].qty++;renderCart()}
   else if(d.dec){const c=ui.cart[+d.dec];c.qty--;if(c.qty<1)ui.cart.splice(+d.dec,1);renderCart()}
   else if(d.mdec){const i=ui.cart.map(c=>c.id).lastIndexOf(d.mdec);if(i>=0){const c=ui.cart[i];c.qty--;if(c.qty<1)ui.cart.splice(i,1);renderCart()}}
