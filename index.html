@@ -373,6 +373,20 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
  .heroAct>[data-kind],.heroAct>:last-child:nth-child(odd){grid-column:1/-1}
 }
 #lgOtp::placeholder,#otC::placeholder{letter-spacing:0;font-size:18px}
+.actl{display:inline-block}
+.mq{display:inline-flex;align-items:center;gap:2px;margin-top:6px;border:1.5px solid var(--maroon);background:var(--maroon);border-radius:10px;min-height:40px;padding:2px}
+.mq button{width:36px;height:34px;border:0;border-radius:8px;background:var(--maroon);color:var(--white);font-size:20px;line-height:1;display:grid;place-items:center}
+.mq button svg{width:18px;height:18px}
+.mq span{min-width:26px;text-align:center;font-family:var(--h);font-weight:600;color:var(--white);font-size:16px}
+#cbL{display:grid;min-width:0;flex:1;text-align:left;margin-right:12px}
+.cbN{font-size:13px;font-weight:400;color:var(--light);line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cbT{font-weight:600}
+.toast{bottom:calc(var(--cbh,60px) + 24px)}.toast button{flex:none}
+.dish.in{border-color:var(--maroon);box-shadow:inset 0 0 0 1px var(--maroon)}
+.chips .cq{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--maroon);color:var(--white);font-size:12px;font-weight:600;line-height:1;vertical-align:1px}
+.chips button[aria-pressed=true] .cq{background:var(--white);color:var(--maroon)}
+#cbR{flex:none;font-weight:600}.cartbar{flex-wrap:wrap}#cbX{flex-basis:100%;text-align:left}#cbX:empty{display:none}.cbT{white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.cartbar.bump{animation:cbump .35s ease}@keyframes cbump{50%{transform:scale(1.03)}}}
 </style>
 </head>
 <body>
@@ -407,7 +421,7 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
       </div>
       <aside class="cartcol" id="cartcol"></aside>
     </div>
-    <button class="cartbar" id="cartbar" type="button"><span id="cbL"></span><span id="cbR"></span></button>
+    <button class="cartbar" id="cartbar" type="button"><span id="cbL"></span><span id="cbR"></span><span id="cbX" class="cbN"></span></button>
   </div>
   <div id="staffBox" style="display:none">
     <div id="loginBox"></div>
@@ -424,6 +438,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <div class="toast" id="toast" role="status"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="app.js?v=67"></script>
+<script src="app.js?v=68"></script>
 </body>
 </html>
