@@ -252,7 +252,7 @@ function cbSet(cnt,amt,other){const L=t(),bar=$("#cartbar"),prev=bar.dataset.n==
 function zoomSheet(id){const m=byId(id),L=t();if(!m)return;openSheet(`<div class="zoom"><img src="${esc(m.image_url)}" alt="${esc(nm(m))}"></div><h2>${esc(nm(m))}</h2><p class="price" style="text-align:left;font-size:20px;margin:4px 0 8px">${rs(m.price)}</p>${ddesc(m)?`<p style="margin:0 0 10px;color:var(--soft)">${esc(ddesc(m))}</p>`:""}<div class="tags" style="margin-bottom:12px">${dtags(m)}</div>${canOrder()?`<button class="big" type="button" id="zAdd">${L.add} · ${rs(m.price)}</button>`:`<p class="note">${L.browseNote}</p>`}`);
   if($("#zAdd"))$("#zAdd").onclick=()=>{closeSheet();askAdd(id)};track("ViewContent",{content_ids:[id],content_type:"product",value:m.price,currency:"INR"})}
 /* smart add-ons: what people actually order together, else simple pairing rules */
-const BEV=["cold","shakes","mocktail","icetea","hotbev"],FOOD=["sandwich","pizza","bread","maggi","fries","chinese","roti","dal","sabzi","paneer","rice","sides","thali"];
+const BEV=["cold","shakes","mocktail","icetea","hotbev","chai"],FOOD=["sandwich","pizza","bread","maggi","fries","chinese","roti","dal","sabzi","paneer","rice","sides","thali"];
 function suggestions(){if(!ui.cart.length)return[];const inCart=new Set(ui.cart.map(c=>c.id)),items=ui.cart.map(c=>byId(c.id)).filter(Boolean),cats=new Set(items.map(m=>m.category_id));
   const out=[],ok=m=>m&&m.available&&!m.archived,add=id=>{const m=byId(id);if(ok(m)&&!inCart.has(id)&&!out.includes(id))out.push(id)};
   const pick=re=>MENU.find(m=>ok(m)&&re.test(m.name_en||""))?.id,has=re=>items.some(m=>re.test(m.name_en||""));
