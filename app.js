@@ -273,7 +273,7 @@ function suggestions(){if(!ui.cart.length)return[];const inCart=new Set(ui.cart.
   ui.cart.forEach(c=>(PAIRS[c.id]||[]).forEach(id=>{const m=byId(id);if(m&&(BEV.includes(m.category_id)?!hasBev:true))add(id)}));
   // 3. a drink with snacks, a snack with drinks
   if(snack&&!hasBev){add(pick(/^cold coffee$/i));add(pick(/^virgin mojito$/i)||best("mocktail"))}
-  if(items.some(m=>/chai|tea/i.test(m.name_en||""))&&!has(/^mathri$/i))add(pick(/^mathri$/i));
+  if(items.some(m=>/chai|tea/i.test(m.name_en||""))&&!has(/mathri/i))add(pick(/mathri/i));
   if(hasBev&&!snack&&!meal){add(pick(/^peri peri fries$/i)||best("fries"));add(pick(/^cheese balls$/i));add(best("sandwich"))}
   return out.slice(0,3)}
 // combo deals offered on a dish in the cart (shown in the cart, never as a pop-up)
