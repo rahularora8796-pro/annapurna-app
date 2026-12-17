@@ -1,12 +1,18 @@
 // Annapurna service worker: installable app, offline shell, push notifications.
-const CACHE="annapurna-v79";
-const SHELL=["./","index.html","app.js?v=83","manifest.json","icon.svg","logo-mark.svg","icon-192.png","icon-maskable-192.png","vendor/supabase.js","vendor/qrcode.js","staff/index.html","staff/manifest.json","staff/icon-192.png"];
+const CACHE="annapurna-v80";
+const SHELL=["./","index.html","app.js?v=84","manifest.json","icon.svg","logo-mark.svg","icon-192.png","icon-maskable-192.png","vendor/supabase.js","vendor/qrcode.js","staff/index.html","staff/manifest.json","staff/icon-192.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-// Network first for our own files, cache as fallback. Supabase calls are never cached.
+// Our own files: answer from the phone's copy at once (fast start on iPhone, Android and laptop), and fetch the
+// newest copy in the background for next time. A new version of this file replaces the copy and the open app reloads
+// itself when idle. Supabase calls (other origin) are never cached.
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);
-  if(e.request.method!=="GET"||u.origin!==location.origin)return;
-  e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match("index.html"))))});
+  if(e.request.method!=="GET"||u.origin!==location.origin||u.pathname.endsWith("/sw.js"))return;
+  const nav=e.request.mode==="navigate",key=nav?new Request(u.origin+(u.pathname.endsWith("/")?u.pathname+"index.html":u.pathname)):e.request;
+  e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(key);
+    const net=fetch(e.request).then(r=>{if(r&&r.ok&&r.type==="basic")c.put(key,r.clone());return r}).catch(()=>null);
+    if(hit){e.waitUntil(net);return hit}
+    return (await net)||(await c.match(nav?(u.pathname.includes("/staff/")?"staff/index.html":"index.html"):key))||Response.error()}))});
 // Push: {title, body, url}
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(err){d={title:"Annapurna",body:e.data?e.data.text():""}}
   const o={body:d.body||"",icon:"icon-192.png",badge:"icon-192.png",data:{url:d.url||"./"},tag:d.tag||undefined};
