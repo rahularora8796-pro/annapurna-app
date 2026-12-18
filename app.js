@@ -589,6 +589,7 @@ const OT={owner:["dash","pass","pl","sal","book","cust","mkt","offers","menu","q
 // Staff data loads in two parts, each in parallel: "core" (orders, calls, bills: every screen needs it) and
 // "extras" (owner/manager tabs). The screen opens after core; extras follow. Realtime refreshes reload extras at most every 25 s.
 let extrasAt=0,MENU_P=Promise.resolve();
+const allOrd=()=>S.orders.concat(S.kpaid||[]);
 const pmName=m=>m==="upi"?"UPI":m==="pass"?ps().tag:t().cashW;
 // fix a bill's Cash/UPI when the wrong button was pressed (owner/manager; saved with who changed it)
 function pmSheet(id){const p=S.pays.find(x=>x.id===id);if(!p)return;const P=t().pm,hi=ui.lang==="hi",to=p.method==="upi"?"cash":"upi",cn=p.phone?(S.cust.find(c=>c.phone===p.phone)||{}).name:"",q={};
@@ -601,15 +602,17 @@ function pmSheet(id){const p=S.pays.find(x=>x.id===id);if(!p)return;const P=t().
 async function loadStaffData(full=true){if(!S.role)return;await Promise.all([loadCore(),full||Date.now()-extrasAt>25000?loadExtras():null]);saveSnap()}
 async function loadCore(){if(!S.role)return;const day=new Date();day.setHours(0,0,0,0);const from=new Date(Date.now()-3*864e5).toISOString();
   const kh=["owner","manager","kitchen"].includes(S.role)?rpc("kitchen_history").catch(()=>[]):Promise.resolve([]);
-  const [o,c,p,b,onl,stg,khs,ms]=await Promise.all([
+  // paid orders the kitchen has not finished yet (paid at the table before the food was ready): kitchen and waiter still see them
+  const kp=sb.from("orders").select("id,table_no,round,status,paid,subtotal,created_at,customer_name,customer_id,online_id,order_items(id,item_id,name_en,name_hi,qty,price,jain,is_deal,station,done,pass,pack)").eq("paid",true).in("status",["new","cooking","ready"]).gte("created_at",new Date(Date.now()-864e5).toISOString()).order("id");
+  const [o,c,p,b,onl,stg,khs,ms,kpd]=await Promise.all([
     sb.from("orders").select("id,table_no,round,status,paid,subtotal,created_at,customer_name,customer_id,online_id,order_items(id,item_id,name_en,name_hi,qty,price,jain,is_deal,station,done,pass,pack)").eq("paid",false).neq("status","cancelled").order("id"),
     sb.from("calls").select("*").is("resolved_at",null).order("id"),
     sb.from("payments").select("*").gte("created_at",day.toISOString()).order("id"),
     sb.from("bookings").select("*").gte("booking_at",from).order("booking_at").limit(500),
     sb.from("online_orders").select("*,online_order_items(item_id,name_en,name_hi,qty,price,jain)").gte("created_at",new Date(Date.now()-864e5).toISOString()).order("id",{ascending:false}).limit(300),
     sb.from("settings").select("*").eq("id",1).maybeSingle(),kh,
-    sb.from("attendance").select("id,clock_in").eq("user_id",S.user.id).is("clock_out",null).maybeSingle()]);
-  for(const r of [o,c,p,b])if(r.error)throw r.error;S.orders=o.data;S.calls=c.data;S.pays=p.data;S.books=b.data;
+    sb.from("attendance").select("id,clock_in").eq("user_id",S.user.id).is("clock_out",null).maybeSingle(),kp]);
+  for(const r of [o,c,p,b])if(r.error)throw r.error;S.orders=o.data;S.kpaid=(kpd&&kpd.data)||[];S.calls=c.data;S.pays=p.data;S.books=b.data;
   S.online=onl.data||[];if(stg.data)SET=stg.data;checkNewStaff();S.khist=khs||[];S.myShift=ms.data||null}
 async function loadExtras(){if(!["owner","manager"].includes(S.role)){S.sup=[];S.buys=[];S.spay=[];S.inv=[];extrasAt=Date.now();return}const own=S.role==="owner",q=(f,d)=>rpc(f).then(x=>x||d).catch(()=>d);
   const [st,sk,fb,cu,of,rd,qr,pas,pr,ps,pl,qrs,iv,sp,bu,pa]=await Promise.all([sb.from("staff").select("user_id,name,role,created_at,active,otp_on").order("created_at"),sb.from("stock_items").select("id,name_en,name_hi,unit,qty,low_at,updated_at").order("id"),sb.from("feedback").select("*").order("id",{ascending:false}).limit(50),
@@ -635,7 +638,7 @@ function subscribe(){if(channel)return;channel=sb.channel("annapurna-live");["or
 const iname=i=>(ui.lang==="hi"?i.name_hi:i.name_en)+(i.pass?" · "+ps().tag:"")+(i.pack?" · "+t().pack.tag:"");
 // one ticket per order with all its items (paratha, chai and mathri together), oldest first, numbered #1, #2 …
 function renderKitchen(){const L=t();
-  const live=S.orders.filter(o=>(o.status==="new"||o.status==="cooking")&&(o.order_items||[]).some(i=>!i.done)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)||a.id-b.id);
+  const live=allOrd().filter(o=>(o.status==="new"||o.status==="cooking")&&(o.order_items||[]).some(i=>!i.done)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)||a.id-b.id);
   const tk=(o,n)=>{const t0=new Date(o.created_at).getTime(),age=Date.now()-t0,its=o.order_items||[],left=its.filter(i=>!i.done),done=its.filter(i=>i.done);
     return `<div class="ticket ${o.status==="cooking"?"cook":""} ${age>6e5?"late":""}"><header><span><span class="kseq">#${n}</span> ${o.online_id?onLabel(o.online_id):`<b class="tno">${esc(t().tbs.tbl(o.table_no))}</b> · `+L.round+" "+o.round}${o.customer_name?" · "+esc(o.customer_name):""}${its.some(i=>i.pack)?` <span class="packTag">${L.pack.tag}</span>`:""}</span><span class="timer" data-t="${t0}">${mm(age)}</span></header>
       <ul>${left.map(i=>`<li><b>${i.qty}×</b> ${esc(iname(i))}</li>`).join("")}${done.map(i=>`<li class="kdone"><s><b>${i.qty}×</b> ${esc(iname(i))}</s> ✓</li>`).join("")}</ul>
@@ -657,7 +660,7 @@ function renderFloor(){const L=t();
     const nms=[...new Set(os.map(o=>o.customer_name).filter(Boolean))],who=nms.length?nms[0]+(nms.length>1?" "+t().tbs.guestN(nms.length-1):""):"";return `<button type="button" class="tbl ${cls}" data-tbl="${esc(tb)}" aria-label="${esc(t().tbs.tbl(tb))}"><b>${esc(tb)}</b>${who?`<div class="note">${esc(who)}</div>`:""}<span class="note">${lab}</span>${cl.length?`<div class="note">${cl.length} ${L.call}</div>`:""}</button>`}).join("");
   $("#callList").innerHTML=S.calls.length?S.calls.map(c=>{const t0=new Date(c.created_at).getTime();return `<div class="item"><span><b>${esc(c.table_no)}</b> · ${L.callN[c.kind]}${c.amount?" · "+rs(c.amount):c.amount===0&&c.kind==="bill"?" · "+ps().zeroBill:""}${c.offer_code?" · "+esc(c.offer_code):""} <span class="note"><span class="timer" data-t="${t0}">${mm(Date.now()-t0)}</span> ${L.ago}</span></span>
     <span style="display:flex;gap:6px;flex-wrap:wrap">${c.kind==="upi"||c.kind==="bill"?`<button class="big" style="width:auto" type="button" data-settle="${esc(c.table_no)}" data-phone="${esc(c.phone||"")}" data-m="upi">${L.upiOk}</button><button class="big" style="width:auto" type="button" data-settle="${esc(c.table_no)}" data-phone="${esc(c.phone||"")}" data-m="cash">${L.cashOk}</button>`:`<button class="ghost" type="button" data-done="${c.id}">${L.done}</button>`}</span></div>`}).join(""):`<p class="empty">${L.noCalls}</p>`;
-  const rd=S.orders.filter(o=>o.status==="ready"&&!o.online_id);
+  const rd=allOrd().filter(o=>o.status==="ready"&&!o.online_id);
   const soon=S.books.filter(b=>["pending","confirmed"].includes(b.status)&&new Date(b.booking_at)-Date.now()<3*36e5&&new Date(b.booking_at)-Date.now()>-36e5);
   $("#serveList").innerHTML=(rd.length?rd.map(o=>`<div class="item"><span><b>${esc(o.table_no)}</b> · ${o.order_items.map(i=>esc(i.qty+"× "+iname(i))).join(", ")}</span><button class="ghost" type="button" data-serve="${o.id}">${L.served}</button></div>`).join(""):`<p class="empty">${L.noReady}</p>`)+
     `<h2 style="margin-top:16px">${L.nextBk}</h2>`+(soon.length?soon.map(b=>bookRow(b,false)).join(""):`<p class="empty">${L.noBk}</p>`)}
@@ -1110,7 +1113,7 @@ async function staffPush(ask){try{if(ui.mode!=="staff"||!S.user||!S.role||!pushS
 async function staffPushOff(){try{localStorage.removeItem(SPK);if(!pushSupported())return;const reg=await swReg(),sub=reg&&await reg.pushManager.getSubscription();if(sub)await Promise.race([sb.rpc("remove_staff_push",{p_endpoint:sub.endpoint}),new Promise(r=>setTimeout(r,3000))])}catch(e){}}
 
 let seenOrd=null,seenCall=null,seenReady=null;
-function checkNewStaff(){const r=S.role,A2=t().alert,tl=ids=>[...new Set(S.orders.filter(o=>ids.includes(o.id)).map(o=>o.online_id?"#"+o.online_id:o.table_no))].join(", "),ord=S.orders.filter(o=>o.status==="new").map(o=>o.id),cl=S.calls.map(c=>c.id),rd=S.orders.filter(o=>o.status==="ready").map(o=>o.id),msg=[];
+function checkNewStaff(){const r=S.role,A2=t().alert,tl=ids=>[...new Set(allOrd().filter(o=>ids.includes(o.id)).map(o=>o.online_id?"#"+o.online_id:o.table_no))].join(", "),ord=allOrd().filter(o=>o.status==="new").map(o=>o.id),cl=S.calls.map(c=>c.id),rd=allOrd().filter(o=>o.status==="ready").map(o=>o.id),msg=[];
   if(seenOrd&&["owner","manager","kitchen","waiter"].includes(r)){const f=ord.filter(id=>!seenOrd.has(id));if(f.length)msg.push(A2.order(f.length)+" · "+tl(f))}
   if(seenCall&&["owner","manager","waiter"].includes(r)){const f=cl.filter(id=>!seenCall.has(id));if(f.length)msg.push(A2.call(f.length)+" · "+[...new Set(S.calls.filter(c=>f.includes(c.id)).map(c=>c.table_no))].join(", "))}
   if(seenReady&&r==="waiter"){const f=rd.filter(id=>!seenReady.has(id));if(f.length)msg.push(A2.ready(f.length)+" · "+tl(f))}
@@ -1500,7 +1503,7 @@ document.addEventListener("click",async e=>{const a=e.target.closest("a[data-tra
   else if(b.id==="rotNo")closeSheet()
   else if(b.id==="rotOk"){await rpc("rotate_table_qr",{p_table:d.tb});closeSheet();await loadStaffData();renderOwner();toast(t().saved)}else if(d.bkf){ui.bkf=d.bkf;renderOwner()}else if(d.seg){ui.seg=d.seg;renderOwner()}
   else if(d.start){await rpc("kitchen_start",{p_order:+d.start});refresh()}
-  else if(d.ready){const oid=+d.ready,ko=S.orders.find(x=>x.id===oid),sts=d.st?[d.st]:[...new Set(((ko&&ko.order_items)||[]).filter(i=>!i.done).map(i=>i.station))];b.disabled=true;
+  else if(d.ready){const oid=+d.ready,ko=allOrd().find(x=>x.id===oid),sts=d.st?[d.st]:[...new Set(((ko&&ko.order_items)||[]).filter(i=>!i.done).map(i=>i.station))];b.disabled=true;
     try{for(const st of sts)await rpc("kitchen_ready",{p_order:oid,p_station:st})}finally{b.disabled=false}const {data:o}=await sb.from("orders").select("status,online_id,table_no").eq("id",oid).maybeSingle();
     if(o&&o.status==="ready"){const ol=o.online_id?S.online.find(x=>x.id===o.online_id):null;notify({order_id:oid,title:"Annapurna",body:ol?(ol.kind==="delivery"?t().push.packed:t().push.pickup):t().push.ready,url:"./"})}refresh()}
   else if(d.done){await rpc("resolve_call",{p_call:+d.done});refresh()}
