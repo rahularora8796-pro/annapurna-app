@@ -124,7 +124,7 @@ button.tbl{font:inherit;color:inherit;text-align:center;cursor:pointer;width:100
 .vtitle h2{font-size:26px}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .kcol h2{font-size:18px;margin-bottom:8px;display:flex;justify-content:space-between}
-.kq{grid-column:1/-1}.kqh{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.kseq{display:inline-block;min-width:34px;padding:1px 8px;border-radius:8px;background:#8A4521;color:#F7F0E6;font-weight:700;text-align:center;margin-right:4px}.ticket li.kdone{opacity:.6}.ticket{border:1px solid var(--line);border-left:5px solid var(--oak);border-radius:12px;padding:12px;margin-bottom:10px}
+.kq{grid-column:1/-1}.kqh{font-size:18px;margin-bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.kqh .note{white-space:nowrap}.kseq{display:inline-block;min-width:34px;padding:1px 8px;border-radius:8px;background:#8A4521;color:#F7F0E6;font-weight:700;text-align:center;margin-right:4px}.ticket li.kdone{opacity:.6}.ticket{border:1px solid var(--line);border-left:5px solid var(--oak);border-radius:12px;padding:12px;margin-bottom:10px}
 .ticket.cook{border-left-color:var(--maroon)}
 .ticket.late{background:#EFE3D7;border-left:9px solid var(--ink)}
 .ticket.done{opacity:.72;border-left-color:var(--line);padding:10px}.ticket.done ul{margin:6px 0}
@@ -434,6 +434,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <script>window.ANNAPURNA_STAFF=true;window.APP_BASE="../";</script>
 <script src="../vendor/supabase.js"></script>
 <script src="../vendor/qrcode.js"></script>
-<script src="../app.js?v=101"></script>
+<script src="../app.js?v=102"></script>
 </body>
 </html>
