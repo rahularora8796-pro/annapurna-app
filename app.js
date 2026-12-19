@@ -110,7 +110,9 @@ const PSL={en:{title:"Monthly Thali Pass",offer:(m,p)=>`${m} Regular Thali for $
   newH:"नया थाली पास",newNote:(p,d)=>`पहले ${p} लें। पास अभी चालू होगा और ${d} दिन चलेगा।`,paidBy:"कैसे दिया",ended:"ख़त्म",cancelled:"कैंसल",sale:"थाली पास बिक्री",keep:"रहने दें",cname:"ग्राहक का नाम",cphone:"ग्राहक का मोबाइल नंबर",setH:"थाली पास",setOn:"ग्राहक थाली पास माँग सकें",setPrice:"पास का दाम ₹",setMeals:"पास में रेगुलर थाली",setDays:"कितने दिन में",setPer:"एक दिन में ज़्यादा से ज़्यादा थाली",setNote:"बदलाव नए पास पर लागू होंगे। चालू पास पुरानी शर्तों पर चलते रहेंगे।"}};
 const ps=()=>PSL[ui.lang==="hi"?"hi":"en"];
 const fmtDay=d=>new Date(d).toLocaleDateString(ui.lang==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"short",timeZone:"Asia/Kolkata"});
-const itemLabel=id=>id==="thali-pass"?ps().sale:(nm(byId(id))||id);
+const itemLabel=id=>{if(id==="thali-pass")return ps().sale;const m=byId(id);if(m)return nm(m);
+  for(const o of [...(S.orders||[]),...(S.kpaid||[])])for(const i of o.order_items||[])if(i.item_id===id&&(i.name_en||i.name_hi))return ui.lang==="hi"&&i.name_hi?i.name_hi:i.name_en||i.name_hi;
+  return id};
 let PASS=null;
 const passOn=()=>!!SET.pass_on&&!!byId(SET.pass_item)&&byId(SET.pass_item).available&&!byId(SET.pass_item).archived;
 function passFree(cart){let n=PASS&&PASS.today_left>0&&passOn()?PASS.today_left:0;return cart.map(c=>{if(!n||c.id!==SET.pass_item||c.dealFrom)return 0;const f=Math.min(n,c.qty);n-=f;return f})}
@@ -594,7 +596,12 @@ const VIEWS={owner:["owner","kitchen","floor","att"],manager:["owner","kitchen",
 const OT={owner:["dash","pass","pl","sal","book","cust","mkt","offers","menu","qr","buy","stock","staff","fb","set"],manager:["book","pass","offers","menu","qr","stock","fb"]};
 // Staff data loads in two parts, each in parallel: "core" (orders, calls, bills: every screen needs it) and
 // "extras" (owner/manager tabs). The screen opens after core; extras follow. Realtime refreshes reload extras at most every 25 s.
-let extrasAt=0,MENU_P=Promise.resolve();
+let extrasAt=0,MENU_P=Promise.resolve(),menuAt=0,menuTry=0;
+// the menu (dish names, prices, photos). If it cannot load, try again in a few seconds; staff also refresh it every 5 minutes so new dishes show
+async function loadMenu(){try{const [c,m,tb,st]=await Promise.all([sb.from("categories").select("*").order("sort"),sb.from("menu_items").select("*").order("sort"),sb.from("restaurant_tables").select("table_no,sort").order("sort"),sb.from("settings").select("*").eq("id",1).maybeSingle()]);
+    for(const r of [c,m,tb,st])if(r.error)throw r.error;CATS=c.data;MENU=m.data;TABLES=tb.data.map(x=>x.table_no).filter(x=>x!=="ONLINE");SET=st.data||{};menuAt=Date.now();menuTry=0;
+    if(ui.mode==="guest")try{localStorage.setItem("annapurna-menu",JSON.stringify({CATS,MENU,TABLES,SET,at:Date.now()}))}catch(e){}}
+  catch(e){console.error(e);if(!MENU.length&&menuTry===0)fail(e);if(menuTry<20){menuTry++;setTimeout(()=>loadMenu().then(()=>{if(MENU.length)ui.mode==="staff"?S.role&&renderStaff():render()}),Math.min(3000*menuTry,30000))}}}
 const allOrd=()=>S.orders.concat(S.kpaid||[]);
 const pmName=m=>m==="upi"?"UPI":m==="pass"?ps().tag:m==="due"?t().due.tag:t().cashW;
 // fix a bill's Cash/UPI when the wrong button was pressed (owner/manager; saved with who changed it)
@@ -652,7 +659,7 @@ function saveSnap(){if(!S.user||!S.role||Date.now()-snapAt<15000)return;snapAt=D
 function loadSnap(){try{const v=JSON.parse(localStorage.getItem(SNAP)||"null");if(!v||!v.u||!VIEWS[v.r]||Date.now()-v.at>7*864e5)return false;
   if(!Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))return false;
   S.user={id:v.u};S.role=v.r;Object.assign(S,v.d);if(v.m&&v.m.MENU){CATS=v.m.CATS;MENU=v.m.MENU;TABLES=v.m.TABLES;SET=v.m.SET||{}}return true}catch(e){return false}}
-let refreshT=0;const refresh=()=>{clearTimeout(refreshT);refreshT=setTimeout(async()=>{try{await loadStaffData(false);if(ui.view==="att"&&S.myAtt)await loadAtt();if(S.role==="owner"&&ui.otab==="pl"&&ui.view==="owner")await loadPL();if(ui.otab==="stock"&&ui.view==="owner")await loadSD();renderStaff()}catch(e){fail(e)}},120)};
+let refreshT=0;const refresh=()=>{clearTimeout(refreshT);refreshT=setTimeout(async()=>{try{if(!MENU.length||Date.now()-menuAt>3e5)await loadMenu();await loadStaffData(false);if(ui.view==="att"&&S.myAtt)await loadAtt();if(S.role==="owner"&&ui.otab==="pl"&&ui.view==="owner")await loadPL();if(ui.otab==="stock"&&ui.view==="owner")await loadSD();renderStaff()}catch(e){fail(e)}},120)};
 let channel=null;
 function subscribe(){if(channel)return;channel=sb.channel("annapurna-live");["orders","order_items","calls","payments","bookings","online_orders","attendance","leaves"].forEach(tb=>channel.on("postgres_changes",{event:"*",schema:"public",table:tb},refresh));channel.subscribe()}
 const iname=i=>(ui.lang==="hi"?i.name_hi:i.name_en)+(i.pass?" · "+ps().tag:"")+(i.pack?" · "+t().pack.tag:"");
@@ -1633,9 +1640,7 @@ async function boot(){const p=new URLSearchParams(location.search),h=location.ha
   else{try{const v=JSON.parse(localStorage.getItem("annapurna-menu")||"null"),tm=JSON.parse(localStorage.getItem("annapurna-tok")||"{}");
     if(v&&v.MENU&&Date.now()-v.at<3*864e5&&(!tok||tm[tok])&&!p.has("order")&&!p.has("o")){CATS=v.CATS;MENU=v.MENU;TABLES=v.TABLES;SET=v.SET||{};if(tok){ui.table=tm[tok];ui.tok=tok}render()}}catch(e){}}
   // staff: menu, sign-in and the first data load run side by side (afterAuth waits for the menu only before drawing)
-  MENU_P=(async()=>{try{const [c,m,tb,st]=await Promise.all([sb.from("categories").select("*").order("sort"),sb.from("menu_items").select("*").order("sort"),sb.from("restaurant_tables").select("table_no,sort").order("sort"),sb.from("settings").select("*").eq("id",1).maybeSingle()]);
-    for(const r of [c,m,tb,st])if(r.error)throw r.error;CATS=c.data;MENU=m.data;TABLES=tb.data.map(x=>x.table_no).filter(x=>x!=="ONLINE");SET=st.data||{};
-    if(ui.mode==="guest")try{localStorage.setItem("annapurna-menu",JSON.stringify({CATS,MENU,TABLES,SET,at:Date.now()}))}catch(e){}}catch(e){fail(e)}})();
+  MENU_P=loadMenu();
   if(ui.mode==="staff"){sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT")afterAuth()});afterAuth();MENU_P.then(()=>{if(S.role)renderStaff()})}else await MENU_P;
   const ord=p.get("order"),otok=(p.get("o")||"").replace(/[^a-z0-9]/gi,"").slice(0,40);
   if(tok){try{ui.table=await rpc("guest_table",{p_token:tok});ui.tok=tok;try{const tm=JSON.parse(localStorage.getItem("annapurna-tok")||"{}");tm[tok]=ui.table;localStorage.setItem("annapurna-tok",JSON.stringify(Object.fromEntries(Object.entries(tm).slice(-5))))}catch(x){}}catch(e){ui.table="";ui.tok="";ui.badQr=true}}else{ui.table="";if(p.has("table"))ui.badQr=true}
