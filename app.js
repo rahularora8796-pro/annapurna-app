@@ -344,7 +344,7 @@ function whoSheet(then){const L=t();openSheet(`<h2>${L.who}</h2><p class="note">
 async function placeOrder(skip){if(!ui.cart.length)return;if(!skip&&!gate("order"))return;if(!custOk())return whoSheet(placeOrder);const b=$("#placeBtn");if(b){b.disabled=true;b.textContent=t().sending}
   const value=sum(ui.cart);
   try{await rpc("place_order",{p_table:ui.tok,p_items:ui.cart.map(c=>({item_id:c.id,qty:c.qty,jain:c.jain,deal_from:c.dealFrom,pack:!!ui.pack})),...custArgs()});
-    track("Purchase",{value,currency:"INR",content_ids:ui.cart.map(c=>c.id),content_type:"product"});takeLocal();ui.cart=[];ui.pack=false;toast(t().tSent);await loadStatus();loadPass().then(refreshGuest);claimDevice()}
+    track("Purchase",{value,currency:"INR",content_ids:ui.cart.map(c=>c.id),content_type:"product"});takeLocal();ui.cart=[];ui.pack=false;toast(t().tSent);renderCart();await loadStatus();loadPass().then(refreshGuest);claimDevice()}
   catch(e){fail(e);renderCart()}}
 async function call(kind){try{await rpc("guest_call",{p_table:ui.tok,p_kind:kind});toast(kind==="paani"?t().tWater:t().tWaiter)}catch(e){fail(e)}}
 
@@ -611,7 +611,11 @@ function dueSheet(ph){const D=t().due,x=(S.dues||[]).find(d=>d.phone===ph);if(!x
   <div class="sum"><b>${D.h}</b><b class="num">${rs(x.balance)}</b></div><label class="note" for="dcAmt">${D.amt}</label><input id="dcAmt" type="number" inputmode="numeric" min="1" max="${x.balance}" value="${x.balance}">
   <div style="display:grid;gap:8px;margin-top:10px"><button class="big" type="button" data-dcol="${esc(ph)}" data-m="cash">${D.cash}</button><button class="big" type="button" data-dcol="${esc(ph)}" data-m="upi">${D.upi}</button></div>`)}
 async function loadStaffData(full=true){if(!S.role)return;await Promise.all([loadCore(),full||Date.now()-extrasAt>25000?loadExtras():null]);saveSnap()}
-async function loadCore(){if(!S.role)return;const day=new Date();day.setHours(0,0,0,0);const from=new Date(Date.now()-3*864e5).toISOString();
+// one request for everything the staff screens need (was 9 separate requests that queued up); the old way stays as a fallback
+async function loadCore(){if(!S.role)return;const day=new Date();day.setHours(0,0,0,0);
+  if(!loadCore.old){try{const j=await rpc("staff_core",{p_day:day.toISOString()});if(j&&j.orders){S.orders=j.orders;S.kpaid=j.kpaid||[];S.calls=j.calls||[];S.pays=j.pays||[];S.books=j.books||[];
+    S.online=j.online||[];if(j.settings)SET=j.settings;checkNewStaff();S.khist=j.khist||[];S.myShift=j.myShift||null;return}}catch(e){if(!/function|schema cache|404/i.test(e.message||""))throw e;loadCore.old=1}}
+  const from=new Date(Date.now()-3*864e5).toISOString();
   const kh=["owner","manager","kitchen"].includes(S.role)?rpc("kitchen_history").catch(()=>[]):Promise.resolve([]);
   // paid orders the kitchen has not finished yet (paid at the table before the food was ready): kitchen and waiter still see them
   const kp=sb.from("orders").select("id,table_no,round,status,paid,subtotal,created_at,customer_name,customer_id,online_id,order_items(id,item_id,name_en,name_hi,qty,price,jain,is_deal,station,done,pass,pack)").eq("paid",true).in("status",["new","cooking","ready"]).gte("created_at",new Date(Date.now()-864e5).toISOString()).order("id");
@@ -626,6 +630,10 @@ async function loadCore(){if(!S.role)return;const day=new Date();day.setHours(0,
   for(const r of [o,c,p,b])if(r.error)throw r.error;S.orders=o.data;S.kpaid=(kpd&&kpd.data)||[];S.calls=c.data;S.pays=p.data;S.books=b.data;
   S.online=onl.data||[];if(stg.data)SET=stg.data;checkNewStaff();S.khist=khs||[];S.myShift=ms.data||null}
 async function loadExtras(){if(!["owner","manager"].includes(S.role)){S.sup=[];S.buys=[];S.spay=[];S.inv=[];extrasAt=Date.now();return}const own=S.role==="owner",q=(f,d)=>rpc(f).then(x=>x||d).catch(()=>d);
+  if(!loadExtras.old){try{const j=await rpc("staff_extras");if(j&&j.staff){S.dues=j.dues||[];S.staff=j.staff;S.stock=j.stock||[];S.fb=j.fb||[];S.cust=j.cust||[];S.offers=j.offers||[];S.redeem=j.redeem||[];S.qr=j.qr||[];S.passes=j.passes||[];
+    const pm={};(j.prices||[]).forEach(x=>pm[x.id]=+x.last_price);S.stock.forEach(x=>x.last_price=own?pm[x.id]||0:0);
+    if(own){S.subs=j.subs||[];S.pushLog=j.pushLog||[];S.qrs=j.qrs||[];S.inv=j.inv||[];S.sup=j.sup||[];S.buys=j.buys||[];S.spay=j.spay||[]}else{S.sup=[];S.buys=[];S.spay=[];S.inv=[]}
+    extrasAt=Date.now();return}}catch(e){if(!/function|schema cache|404/i.test(e.message||""))throw e;loadExtras.old=1}}
   const dP=q("due_list",[]),[st,sk,fb,cu,of,rd,qr,pas,pr,ps,pl,qrs,iv,sp,bu,pa]=await Promise.all([sb.from("staff").select("user_id,name,role,created_at,active,otp_on").order("created_at"),sb.from("stock_items").select("id,name_en,name_hi,unit,qty,low_at,updated_at").order("id"),sb.from("feedback").select("*").order("id",{ascending:false}).limit(50),
       sb.from("customers").select("*").order("last_visit",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false}).limit(5000),sb.from("offers").select("*").order("id",{ascending:false}),sb.from("offer_redemptions").select("offer_id"),
       q("table_qr_list",[]),q("thali_pass_list",[]),own?q("owner_stock_prices",[]):[],
@@ -643,7 +651,7 @@ function saveSnap(){if(!S.user||!S.role||Date.now()-snapAt<15000)return;snapAt=D
 function loadSnap(){try{const v=JSON.parse(localStorage.getItem(SNAP)||"null");if(!v||!v.u||!VIEWS[v.r]||Date.now()-v.at>7*864e5)return false;
   if(!Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))return false;
   S.user={id:v.u};S.role=v.r;Object.assign(S,v.d);if(v.m&&v.m.MENU){CATS=v.m.CATS;MENU=v.m.MENU;TABLES=v.m.TABLES;SET=v.m.SET||{}}return true}catch(e){return false}}
-let refreshT=0;const refresh=()=>{clearTimeout(refreshT);refreshT=setTimeout(async()=>{try{await loadStaffData(false);if(ui.view==="att"&&S.myAtt)await loadAtt();if(S.role==="owner"&&ui.otab==="pl"&&ui.view==="owner")await loadPL();renderStaff()}catch(e){fail(e)}},300)};
+let refreshT=0;const refresh=()=>{clearTimeout(refreshT);refreshT=setTimeout(async()=>{try{await loadStaffData(false);if(ui.view==="att"&&S.myAtt)await loadAtt();if(S.role==="owner"&&ui.otab==="pl"&&ui.view==="owner")await loadPL();renderStaff()}catch(e){fail(e)}},120)};
 let channel=null;
 function subscribe(){if(channel)return;channel=sb.channel("annapurna-live");["orders","order_items","calls","payments","bookings","online_orders","attendance","leaves"].forEach(tb=>channel.on("postgres_changes",{event:"*",schema:"public",table:tb},refresh));channel.subscribe()}
 const iname=i=>(ui.lang==="hi"?i.name_hi:i.name_en)+(i.pass?" · "+ps().tag:"")+(i.pack?" · "+t().pack.tag:"");
