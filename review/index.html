@@ -34,6 +34,8 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 .btn:disabled{background:var(--line);border-color:var(--line);color:var(--soft);cursor:default}
 .ok{background:var(--cream);border-radius:12px;padding:14px;margin-top:16px;font-size:15px;line-height:1.5}
 .msg{text-align:center;font-size:16px;padding:20px 0}
+.note{background:var(--cog);color:var(--cream);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin:0 0 14px}
+.flash{animation:fl 1.2s ease-out}@keyframes fl{0%{background:var(--line)}100%{background:var(--cream)}}
 .foot{text-align:center;font-size:12.5px;color:var(--soft);margin-top:16px}
 </style>
 </head>
@@ -44,8 +46,8 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 const URL_="https://rndhuavcicbchteshmgz.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuZGh1YXZjaWNiY2h0ZXNobWd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTIzNjgsImV4cCI6MjExMTI4ODM2OH0.552MhxJ8e8yn_wK7Xz61NPr6OL9Z6MQ0fFQGK5nEVWw";
 const Q=new URLSearchParams(location.search),tok=Q.get("t")||"",r0=parseInt(Q.get("r")||"",10);
 const hi=(Q.get("lang")||(()=>{try{return localStorage.getItem("annapurna-lang")}catch(e){return ""}})())==="hi";
-const T=hi?{h:n=>n?`${n} जी, आपका अनुभव कैसा रहा?`:"आपका अनुभव कैसा रहा?",sub:no=>`बिल ${no} · स्टार चुनें`,lv:["","बहुत ख़राब","ठीक नहीं","ठीक-ठाक","अच्छा","बहुत बढ़िया!"],more:"और बताइए (चाहें तो)",ph:"खाना, सर्विस, सफ़ाई… जो भी कहना हो",send:"रिव्यू भेजें",upd:"रिव्यू बदलें",saving:"भेज रहे हैं…",thx:"धन्यवाद! आपका रिव्यू मिल गया।",good:"Google पर भी कुछ शब्द लिख देंगे तो दूसरे लोग भी हमें ढूँढ पाएँगे।",google:"Google पर रिव्यू दें",bad:"माफ़ कीजिए, आपकी बात हम तक पहुँच गई है। अगली बार और बेहतर करेंगे।",pick:"पहले स्टार चुनें",nf:"यह बिल नहीं मिला। लिंक दोबारा जाँचें।",err:"कुछ गड़बड़ हुई। दोबारा कोशिश करें।",star:n=>n+" स्टार"}
- :{h:n=>n?`Hi ${n}, how was your visit?`:"How was your visit?",sub:no=>`Bill ${no} · tap the stars`,lv:["","Very bad","Not good","Okay","Good","Loved it!"],more:"Tell us more (optional)",ph:"Food, service, cleanliness… anything you like to share",send:"Send review",upd:"Update review",saving:"Sending…",thx:"Thank you! We got your review.",good:"Could you also write a few words on Google? It helps other people find us.",google:"Review us on Google",bad:"Sorry about that. Your feedback has reached us and we will do better next time.",pick:"Choose the stars first",nf:"This bill was not found. Please check the link.",err:"Something went wrong. Please try again.",star:n=>n+(n>1?" stars":" star")};
+const T=hi?{h:n=>n?`${n} जी, आपका अनुभव कैसा रहा?`:"आपका अनुभव कैसा रहा?",sub:no=>`बिल ${no} · स्टार चुनें`,lv:["","बहुत ख़राब","ठीक नहीं","ठीक-ठाक","अच्छा","बहुत बढ़िया!"],more:"और बताइए (चाहें तो)",ph:"खाना, सर्विस, सफ़ाई… जो भी कहना हो",send:"रिव्यू भेजें",upd:"रिव्यू बदलें",saving:"भेज रहे हैं…",thx:"धन्यवाद! आपका रिव्यू मिल गया।",good:"Google पर भी कुछ शब्द लिख देंगे तो दूसरे लोग भी हमें ढूँढ पाएँगे।",google:"Google पर रिव्यू दें",bad:"माफ़ कीजिए, आपकी बात हम तक पहुँच गई है। अगली बार और बेहतर करेंगे।",pick:"पहले स्टार चुनें",nf:"यह बिल नहीं मिला। लिंक दोबारा जाँचें।",err:"कुछ गड़बड़ हुई। दोबारा कोशिश करें।",saved:"सेव हो गया",auto:n=>`आपकी ${n} स्टार रेटिंग सेव हो गई। चाहें तो नीचे कुछ लिखें या स्टार बदलें।`,tapChange:"स्टार बदलने के लिए टैप करें, अपने आप सेव हो जाएगा",star:n=>n+" स्टार"}
+ :{h:n=>n?`Hi ${n}, how was your visit?`:"How was your visit?",sub:no=>`Bill ${no} · tap the stars`,lv:["","Very bad","Not good","Okay","Good","Loved it!"],more:"Tell us more (optional)",ph:"Food, service, cleanliness… anything you like to share",send:"Send review",upd:"Update review",saving:"Sending…",thx:"Thank you! We got your review.",good:"Could you also write a few words on Google? It helps other people find us.",google:"Review us on Google",bad:"Sorry about that. Your feedback has reached us and we will do better next time.",pick:"Choose the stars first",nf:"This bill was not found. Please check the link.",err:"Something went wrong. Please try again.",saved:"Saved",auto:n=>`Your ${n}-star rating is saved. Add a few words below or change the stars if you like.`,tapChange:"Tap a star to change it. It saves by itself.",star:n=>n+(n>1?" stars":" star")};
 if(hi)document.documentElement.lang="hi";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -57,15 +59,19 @@ function done(){const g=D.google&&/^https:\/\//.test(D.google)?D.google:"";
   $("#res").innerHTML=`<div class="ok"><b>${T.thx}</b><br>${rating>=4?(g?T.good:""):T.bad}</div>${rating>=4&&g?`<a class="btn pri" href="${esc(g)}" target="_blank" rel="noopener">${T.google}</a>`:""}`;
   $("#send").textContent=T.upd}
 async function send(quiet){if(!rating){if(!quiet)alert(T.pick);return}const b=$("#send");b.disabled=true;b.textContent=T.saving;
-  try{await call("review_submit",{p_token:tok,p_rating:rating,p_comment:$("#cm").value||""});saved=true;done()}catch(e){if(!quiet)alert(T.err);b.textContent=saved?T.upd:T.send}finally{b.disabled=false}}
+  try{await call("review_submit",{p_token:tok,p_rating:rating,p_comment:$("#cm").value||""});saved=true;done();
+    if(quiet){$("#top").innerHTML=`<p class="note">✓ ${esc(T.auto(rating))}</p>`;$("#tc").hidden=false}
+    else{try{document.activeElement&&document.activeElement.blur()}catch(e){}b.textContent="✓ "+T.saved;const ok=$("#res .ok");if(ok){ok.classList.remove("flash");void ok.offsetWidth;ok.classList.add("flash");ok.scrollIntoView({behavior:"smooth",block:"center"})}
+      setTimeout(()=>{if(b.textContent==="✓ "+T.saved)b.textContent=T.upd},2500)}}
+  catch(e){if(!quiet)alert(T.err);b.textContent=saved?T.upd:T.send}finally{b.disabled=false}}
 function draw(){
   $("#out").innerHTML=`<p class="br">ANNAPURNA</p><p class="tag">PURE VEG CAFE</p>
-  <h1>${esc(T.h(D.name))}</h1><p class="sub">${esc(T.sub(D.no))}</p>
+  <div id="top"></div><h1>${esc(T.h(D.name))}</h1><p class="sub">${esc(T.sub(D.no))}</p>
   <div class="stars" role="group">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" aria-label="${esc(T.star(n))}">${star}</button>`).join("")}</div>
-  <p class="lbl" id="lv"></p>
+  <p class="lbl" id="lv"></p><p class="sub" id="tc" style="text-align:center;margin:-10px 0 16px" hidden>${T.tapChange}</p>
   <label for="cm">${T.more}</label><textarea id="cm" maxlength="1000" placeholder="${esc(T.ph)}">${esc(D.comment||"")}</textarea>
   <button class="btn pri" type="button" id="send">${D.rating?T.upd:T.send}</button><div id="res"></div>`;
-  document.querySelectorAll(".stars button").forEach(b=>b.onclick=()=>{rating=+b.dataset.r;paint()});
+  let st=0;document.querySelectorAll(".stars button").forEach(b=>b.onclick=()=>{rating=+b.dataset.r;paint();clearTimeout(st);st=setTimeout(()=>send(false),450)});
   $("#send").onclick=()=>send(false);paint()}
 call("review_get",{p_token:tok}).then(d=>{if(!d){$("#out").innerHTML=`<div class="msg">${T.nf}</div>`;return}D=d;
   rating=r0>=1&&r0<=5?r0:(d.rating||0);draw();
