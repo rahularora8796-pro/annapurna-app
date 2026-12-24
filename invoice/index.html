@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Invoice · Annapurna</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://rndhuavcicbchteshmgz.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cog:#8A4521;--cog2:#6E3618;--ink:#3A1D0E;--cream:#F7F0E6;--line:#E3CDB6;--soft:#7A5A44}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Poppins,Hind,sans-serif}
+.hi{font-family:Hind,Poppins,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tools label{flex:1 1 260px;font-size:14px;color:var(--cog2)}
+.tools input{display:block;width:100%;margin-top:4px;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:0 14px;font:500 16px Poppins,Hind,sans-serif;background:#fff;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+button,.btn{flex:1 1 150px;min-height:48px;border-radius:12px;border:2px solid var(--cog);font:600 16px Poppins,Hind,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.pri{background:var(--cog);color:var(--cream)}.sec{background:var(--cream);color:var(--cog)}
+.inv{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 26px 22px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:3px solid var(--cog);padding-bottom:12px}
+.br{font-size:26px;font-weight:700;letter-spacing:5px;color:var(--cog);margin:0;line-height:1.1}
+.tag{font-size:11px;letter-spacing:3px;color:var(--cog2);font-weight:600;margin:4px 0 6px}
+.addr{font-size:12.5px;color:var(--soft);line-height:1.5;margin:0}
+.ttl{text-align:right}.ttl h1{margin:0;font-size:22px;color:var(--ink)}.ttl .no{font-size:13px;color:var(--soft);margin-top:4px;line-height:1.6}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.meta div{background:var(--cream);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.meta b{display:block;font-size:11px;letter-spacing:1px;color:var(--cog2);text-transform:uppercase;margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--cog2);font-weight:600;border-bottom:2px solid var(--cog);padding:8px 6px}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.r{text-align:right;white-space:nowrap}
+td .hi{display:block;font-size:13px;color:var(--soft)}
+.tot{margin-left:auto;width:min(100%,320px);margin-top:12px;font-size:14px}
+.tot div{display:flex;justify-content:space-between;padding:5px 6px}
+.tot .grand{border-top:2px solid var(--cog);margin-top:4px;padding-top:9px;font-size:18px;font-weight:700;color:var(--cog)}
+.paid{display:inline-block;margin-top:14px;border:2px solid var(--cog);color:var(--cog);border-radius:8px;padding:4px 12px;font-weight:700;letter-spacing:1px;font-size:13px}
+.foot{margin-top:18px;border-top:1px dashed var(--line);padding-top:12px;font-size:12.5px;color:var(--soft);line-height:1.6;text-align:center}
+.msg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px;text-align:center;font-size:16px}
+@media(max-width:560px){.inv{padding:18px 14px}.top{flex-direction:column}.ttl{text-align:left}.meta{grid-template-columns:1fr}.br{font-size:22px}}
+@media print{@page{size:A4;margin:12mm}html,body{background:#fff}.wrap{padding:0;max-width:none}.tools{display:none}.inv{border:0;padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tools" id="tools" hidden>
+    <label><span id="lName">Invoice in the name of (optional)</span><input id="billTo" maxlength="80" autocomplete="organization" placeholder="Name / company"></label>
+    <div class="btns">
+      <button class="pri" type="button" id="bPrint">Download / Print</button>
+      <button class="sec" type="button" id="bShare">Share</button>
+    </div>
+  </div>
+  <div id="out"><div class="msg">Loading invoice…</div></div>
+</div>
+<script>
+(function(){
+const URL_="https://rndhuavcicbchteshmgz.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuZGh1YXZjaWNiY2h0ZXNobWd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTIzNjgsImV4cCI6MjExMTI4ODM2OH0.552MhxJ8e8yn_wK7Xz61NPr6OL9Z6MQ0fFQGK5nEVWw";
+const tok=new URLSearchParams(location.search).get("t")||"";
+const hi=(new URLSearchParams(location.search).get("lang")||(()=>{try{return localStorage.getItem("annapurna-lang")}catch(e){return ""}})())==="hi";
+const T=hi?{inv:"इनवॉइस",no:"इनवॉइस नं.",date:"तारीख़",billTo:"बिल किसके नाम",order:"ऑर्डर",item:"आइटम",qty:"मात्रा",rate:"रेट",amt:"रकम",sub:"सबटोटल",off:c=>"ऑफ़र "+c,pts:"रिवॉर्ड पॉइंट्स",total:"कुल",paidBy:"भुगतान",due:"उधार (बाद में)",paidNow:"अभी मिला",paid:"भुगतान हुआ",table:"टेबल",dine:"कैफ़े में",online:"ऑनलाइन",pass:"थाली पास",cash:"कैश",upi:"UPI",dueM:"उधार",name:"इनवॉइस किसके नाम (चाहें तो)",ph:"नाम / कंपनी",print:"डाउनलोड / प्रिंट",share:"शेयर",thanks:"अन्नपूर्णा आने के लिए धन्यवाद!",nogst:"यह बिल GST रहित है।",bad:"यह इनवॉइस नहीं मिला। लिंक दोबारा जाँचें।",err:"इनवॉइस खुल नहीं पाया। दोबारा कोशिश करें।",copied:"लिंक कॉपी हो गया"}
+ :{inv:"Invoice",no:"Invoice no.",date:"Date",billTo:"Billed to",order:"Order",item:"Item",qty:"Qty",rate:"Rate",amt:"Amount",sub:"Subtotal",off:c=>"Offer "+c,pts:"Reward points",total:"Total",paidBy:"Paid by",due:"Due (pay later)",paidNow:"Received now",paid:"PAID",table:"Table",dine:"Dine-in",online:"Online",pass:"Thali pass",cash:"Cash",upi:"UPI",dueM:"Due",name:"Invoice in the name of (optional)",ph:"Name / company",print:"Download / Print",share:"Share",thanks:"Thank you for visiting Annapurna!",nogst:"This bill does not include GST.",bad:"This invoice was not found. Please check the link.",err:"The invoice could not be opened. Please try again.",copied:"Link copied"};
+if(hi)document.documentElement.lang="hi";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const rs=n=>"₹"+(Math.round(+n*100)/100).toLocaleString("en-IN");
+$("#lName").textContent=T.name;$("#billTo").placeholder=T.ph;$("#bPrint").textContent=T.print;$("#bShare").textContent=T.share;
+function draw(d){
+  const at=new Date(d.at),day=at.toLocaleDateString(hi?"hi-IN":"en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"}),
+    tm=at.toLocaleTimeString(hi?"hi-IN":"en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"});
+  const where=d.table_no==="PASS"?T.pass:d.table_no==="ONLINE"||d.channel==="delivery"||d.channel==="takeaway"?T.online:T.dine+" · "+T.table+" "+String(d.table_no||"").replace(/^T/,"");
+  const meth=d.method==="upi"?T.upi:d.method==="due"?T.dueM:d.method==="pass"?T.pass:T.cash;
+  const bt=($("#billTo").value||"").trim();
+  const rows=(d.items||[]).map(i=>`<tr><td>${esc(hi&&i.name_hi?i.name_hi:i.name_en)}${!hi&&i.name_hi?`<span class="hi">${esc(i.name_hi)}</span>`:""}</td><td class="r">${i.qty}</td><td class="r">${rs(i.price)}</td><td class="r">${rs(i.amount)}</td></tr>`).join("");
+  const due=+d.due||0;
+  $("#out").innerHTML=`<div class="inv">
+  <div class="top"><div><p class="br">ANNAPURNA</p><p class="tag">PURE VEG CAFE</p><p class="addr">${esc((d.shop&&d.shop.address)||"Metro Tower, Scheme No. 54, Vijay Nagar, Indore")}${d.shop&&d.shop.phone?"<br>"+esc(d.shop.phone):""}<br>annapurnaindore.com</p></div>
+  <div class="ttl"><h1>${T.inv}</h1><div class="no">${T.no} <b>${esc(d.no)}</b><br>${T.date}: ${esc(day)}, ${esc(tm)}</div></div></div>
+  <div class="meta"><div><b>${T.billTo}</b>${esc(bt||d.name||"—")}${bt&&d.name?`<br><span style="color:var(--soft)">${esc(d.name)}</span>`:""}${d.phone?`<br><span style="color:var(--soft)">${esc(d.phone)}</span>`:""}</div>
+  <div><b>${T.order}</b>${esc(where)}<br>${T.paidBy}: ${esc(meth)}</div></div>
+  <table><thead><tr><th>${T.item}</th><th class="r">${T.qty}</th><th class="r">${T.rate}</th><th class="r">${T.amt}</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="tot"><div><span>${T.sub}</span><span>${rs(d.subtotal)}</span></div>
+  ${+d.discount?`<div><span>${esc(T.off(d.offer_code||""))}</span><span>−${rs(d.discount)}</span></div>`:""}
+  ${+d.points_used?`<div><span>${T.pts}</span><span>−${rs(d.points_used)}</span></div>`:""}
+  <div class="grand"><span>${T.total}</span><span>${rs(d.total)}</span></div>
+  ${due?`<div><span>${T.paidNow}</span><span>${rs(d.total-due)}</span></div><div><span>${T.due}</span><span>${rs(due)}</span></div>`:""}</div>
+  ${!due?`<div style="text-align:right"><span class="paid">${T.paid}</span></div>`:""}
+  <div class="foot">${T.thanks}<br>${T.nogst}</div></div>`;
+  document.title=T.inv+" "+d.no+" · Annapurna";
+}
+let D=null;
+fetch(URL_+"/rest/v1/rpc/invoice_get",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_token:tok})})
+ .then(r=>r.ok?r.json():Promise.reject(r)).then(d=>{if(!d){$("#out").innerHTML=`<div class="msg">${T.bad}</div>`;return}D=d;$("#tools").hidden=false;draw(d)})
+ .catch(()=>{$("#out").innerHTML=`<div class="msg">${T.err}</div>`});
+$("#billTo").addEventListener("input",()=>D&&draw(D));
+$("#bPrint").onclick=()=>window.print();
+$("#bShare").onclick=async()=>{const u=location.href;try{if(navigator.share){await navigator.share({title:document.title,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(u);$("#bShare").textContent=T.copied;setTimeout(()=>$("#bShare").textContent=T.share,2000)}catch(e){location.href="https://wa.me/?text="+encodeURIComponent(u)}};
+})();
+</script>
+</body>
+</html>
