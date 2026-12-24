@@ -499,8 +499,8 @@ function slotsFor(dateStr){const [oh,om]=(SET.open_time||"09:00").split(":").map
   const startMin=oh*60+om,endMin=ch*60+cm-30,minAt=Date.now()+20*60000;
   for(let x=Math.ceil(startMin/30)*30;x<=endMin;x+=30){const hh=String(Math.floor(x/60)).padStart(2,"0"),mi=String(x%60).padStart(2,"0");const at=new Date(`${dateStr}T${hh}:${mi}:00+05:30`);if(at.getTime()>minAt)out.push(`${hh}:${mi}`)}return out}
 const istDate=(off=0)=>new Date(Date.now()+off*864e5+5.5*36e5).toISOString().slice(0,10);
-// the cafe's day runs 4 AM to 4 AM: bills after midnight (before closing) belong to the same day
-const BIZ_H=4,bizDate=(off=0)=>new Date(Date.now()+off*864e5+(5.5-BIZ_H)*36e5).toISOString().slice(0,10),bizStart=()=>new Date(bizDate()+"T0"+BIZ_H+":00:00+05:30");
+// the cafe's day runs 8 AM to 8 AM: bills after midnight (before closing) belong to the same day
+const BIZ_H=8,bizDate=(off=0)=>new Date(Date.now()+off*864e5+(5.5-BIZ_H)*36e5).toISOString().slice(0,10),bizStart=()=>new Date(bizDate()+"T0"+BIZ_H+":00:00+05:30");
 function bookSheet(){const L=t(),max=SET.max_party||20;const d0=slotsFor(istDate()).length?istDate():istDate(1);
   openSheet(`<h2>${L.bkTitle}</h2><div style="display:grid;gap:8px;margin-top:8px">
   <div class="tools"><label class="note" style="flex:1 1 150px">${L.bkDate}<input class="field" id="bkDate" type="date" min="${istDate()}" max="${istDate(30)}" value="${d0}"></label>
