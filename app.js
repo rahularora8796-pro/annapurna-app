@@ -499,6 +499,8 @@ function slotsFor(dateStr){const [oh,om]=(SET.open_time||"09:00").split(":").map
   const startMin=oh*60+om,endMin=ch*60+cm-30,minAt=Date.now()+20*60000;
   for(let x=Math.ceil(startMin/30)*30;x<=endMin;x+=30){const hh=String(Math.floor(x/60)).padStart(2,"0"),mi=String(x%60).padStart(2,"0");const at=new Date(`${dateStr}T${hh}:${mi}:00+05:30`);if(at.getTime()>minAt)out.push(`${hh}:${mi}`)}return out}
 const istDate=(off=0)=>new Date(Date.now()+off*864e5+5.5*36e5).toISOString().slice(0,10);
+// the cafe's day runs 4 AM to 4 AM: bills after midnight (before closing) belong to the same day
+const BIZ_H=4,bizDate=(off=0)=>new Date(Date.now()+off*864e5+(5.5-BIZ_H)*36e5).toISOString().slice(0,10),bizStart=()=>new Date(bizDate()+"T0"+BIZ_H+":00:00+05:30");
 function bookSheet(){const L=t(),max=SET.max_party||20;const d0=slotsFor(istDate()).length?istDate():istDate(1);
   openSheet(`<h2>${L.bkTitle}</h2><div style="display:grid;gap:8px;margin-top:8px">
   <div class="tools"><label class="note" style="flex:1 1 150px">${L.bkDate}<input class="field" id="bkDate" type="date" min="${istDate()}" max="${istDate(30)}" value="${d0}"></label>
@@ -653,7 +655,7 @@ function dueSheet(ph){const D=t().due,x=(S.dues||[]).find(d=>d.phone===ph);if(!x
   <div style="display:grid;gap:8px;margin-top:10px"><button class="big" type="button" data-dcol="${esc(ph)}" data-m="cash">${D.cash}</button><button class="big" type="button" data-dcol="${esc(ph)}" data-m="upi">${D.upi}</button></div>`)}
 async function loadStaffData(full=true){if(!S.role)return;await Promise.all([loadCore(),full||Date.now()-extrasAt>25000?loadExtras():null]);saveSnap()}
 // one request for everything the staff screens need (was 9 separate requests that queued up); the old way stays as a fallback
-async function loadCore(){if(!S.role)return;const day=new Date();day.setHours(0,0,0,0);
+async function loadCore(){if(!S.role)return;const day=bizStart();
   if(!loadCore.old){try{const j=await rpc("staff_core",{p_day:day.toISOString()});if(j&&j.orders){S.orders=j.orders;S.kpaid=j.kpaid||[];S.calls=j.calls||[];S.pays=j.pays||[];S.books=j.books||[];
     S.online=j.online||[];if(j.settings)SET=j.settings;checkNewStaff();S.khist=j.khist||[];S.myShift=j.myShift||null;return}}catch(e){if(!/function|schema cache|404/i.test(e.message||""))throw e;loadCore.old=1}}
   const from=new Date(Date.now()-3*864e5).toISOString();
@@ -1237,7 +1239,7 @@ async function prepSheet(id){await loadPrep();const P=t().prep,hi=ui.lang==="hi"
   <h3 style="font-size:16px;margin:14px 0 4px">${P.need}</h3><div id="prepTbl">${tbl(v0)}</div><p class="note">${P.keep}</p>
   <button class="big" type="button" id="prepGo" data-mkp="${x.id}">${esc(P.go(uq(v0,x.unit)))}</button>`);
   const inp=$("#prepKg");inp.oninput=()=>{const kg=Math.max(0,+inp.value||0);$("#prepTbl").innerHTML=tbl(kg);$("#prepGo").textContent=P.go(uq(kg,x.unit))}}
-function sdPanel(){const L=t(),D=L.dl.sd,hi=ui.lang==="hi",today=new Date(Date.now()+330*6e4).toISOString().slice(0,10),day=ui.sdDay||today,isT=day===today;
+function sdPanel(){const L=t(),D=L.dl.sd,hi=ui.lang==="hi",today=bizDate(),day=ui.sdDay||today,isT=day===today;
   if(S.sd===undefined&&!ui.sdBusy){ui.sdBusy=1;loadSD().then(()=>{ui.sdBusy=0;if(ui.otab==="stock")renderOwner()})}
   const rows=(S.sd||[]).filter(r=>+r.sold||+r.bought||+r.used||+r.wasted||+r.adjusted);
   const dl=new Date(day+"T12:00:00").toLocaleDateString(hi?"hi-IN":"en-IN",{day:"numeric",month:"short"});
@@ -1298,7 +1300,7 @@ function billSheetDl(supId){const L=t();if(!S.sup.length)return supSheet();
 function paySheetDl(supId){const L=t();if(!S.sup.length)return supSheet();
   openSheet(`<h2>${L.dl.payDealer}</h2><div style="display:grid;gap:8px;margin-top:8px"><label class="note">${L.dl.dealer}<select class="field" id="pSup">${supOptions(supId||S.sup[0].id)}</select></label>
   <p id="pDue"></p><div class="tools"><label class="note" style="flex:1">${L.dl.amount}<input class="field" id="pAmt" type="number" min="1" step="0.01" inputmode="decimal"></label><label class="note" style="flex:1">${L.dl.how}<select class="field" id="pMethod">${Object.entries(L.dl.methods).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label></div>
-  <label class="note">${L.bkDate}<input class="field" id="pDate" type="date" value="${istDate()}" max="${istDate(1)}"></label><input class="field" id="pNote" placeholder="${L.dl.payNote}" maxlength="300"><button class="big" type="button" id="pSave">${L.dl.savePay}</button></div>`);
+  <label class="note">${L.bkDate}<input class="field" id="pDate" type="date" value="${bizDate()}" max="${istDate(1)}"></label><input class="field" id="pNote" placeholder="${L.dl.payNote}" maxlength="300"><button class="big" type="button" id="pSave">${L.dl.savePay}</button></div>`);
   const calc=()=>{const due=dueOf(+$("#pSup").value),a=+$("#pAmt").value||0;$("#pDue").innerHTML=`${L.dl.dueNow} <b>${rs2(due)}</b>${a?` → ${L.dl.dueAfter} <b>${rs2(due-a)}</b>`:""}${a&&a>due+0.004?` <span class="tag">${L.dl.advance}</span>`:""}`};calc();
   $("#sheetBox").oninput=calc;$("#sheetBox").onchange=calc;
   $("#pSave").onclick=async()=>{const a=+$("#pAmt").value;if(!(a>0))return toast(L.dl.amount);const b=$("#pSave");b.disabled=true;
@@ -1326,8 +1328,8 @@ async function stockHistSheet(id){const L=t();openSheet(`<h2>${esc(stName(id))} 
   $("#shBody").innerHTML=data.length?data.map(m=>`<div class="item"><span><b>${L.dl.kinds[m.kind]}</b> ${m.change>0?"+":""}${qf(m.change)} ${esc(stUnit(id))} → ${qf(m.qty_after)}<div class="note">${new Date(m.created_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})} · ${esc(m.created_by||"")}${m.note?" · "+esc(m.note):""}</div></span><span class="note">${+m.value?rs2(m.value):""}</span></div>`).join(""):`<p class="empty">${L.dl.noEntries}</p>`}
 /* ---------- profit & loss (owner only) ---------- */
 const EXPCATS=["rent","salary","electricity","gas","water","internet","marketing","delivery","maintenance","packaging","cleaning","commission","tax","other"];
-function plRange(preset){const td=istDate(),y=+td.slice(0,4),m=+td.slice(5,7),pad=n=>String(n).padStart(2,"0");
-  if(preset==="today")return[td,td];if(preset==="yday")return[istDate(-1),istDate(-1)];if(preset==="7d")return[istDate(-6),td];
+function plRange(preset){const td=bizDate(),y=+td.slice(0,4),m=+td.slice(5,7),pad=n=>String(n).padStart(2,"0");
+  if(preset==="today")return[td,td];if(preset==="yday")return[bizDate(-1),bizDate(-1)];if(preset==="7d")return[bizDate(-6),td];
   if(preset==="month")return[td.slice(0,8)+"01",td];
   if(preset==="last"){const py=m===1?y-1:y,pm=m===1?12:m-1,last=new Date(Date.UTC(py,pm,0)).getUTCDate();return[`${py}-${pad(pm)}-01`,`${py}-${pad(pm)}-${pad(last)}`]}
   return[ui.pl.from,ui.pl.to]}
@@ -1368,7 +1370,7 @@ function renderPL(){const L=t(),P=L.pl,R=S.pl;
 function expSheet(){const L=t(),P=L.pl;openSheet(`<h2>${P.addExp}</h2><div style="display:grid;gap:8px;margin-top:8px">
   <label class="note">${P.cat}<select class="field" id="exCat">${EXPCATS.map(k=>`<option value="${k}">${P.cats[k]}</option>`).join("")}</select></label>
   <div class="tools"><label class="note" style="flex:1">${L.dl.amount}<input class="field" id="exAmt" type="number" min="1" step="0.01" inputmode="decimal"></label><label class="note" style="flex:1">${L.dl.how}<select class="field" id="exMethod">${Object.entries(L.dl.methods).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label></div>
-  <label class="note">${L.bkDate}<input class="field" id="exDate" type="date" value="${istDate()}" max="${istDate(1)}"></label><input class="field" id="exNote" placeholder="${P.expNote}" maxlength="300"><button class="big" type="button" id="exSave">${L.save}</button></div>`);
+  <label class="note">${L.bkDate}<input class="field" id="exDate" type="date" value="${bizDate()}" max="${istDate(1)}"></label><input class="field" id="exNote" placeholder="${P.expNote}" maxlength="300"><button class="big" type="button" id="exSave">${L.save}</button></div>`);
   $("#exSave").onclick=async()=>{const a=+$("#exAmt").value;if(!(a>0))return toast(L.dl.amount);const b=$("#exSave");b.disabled=true;
     try{await rpc("record_expense",{p_date:$("#exDate").value||null,p_category:$("#exCat").value,p_amount:a,p_method:$("#exMethod").value,p_note:$("#exNote").value||null});closeSheet();await loadPL();renderOwner();toast(t().saved)}catch(e){b.disabled=false;fail(e)}}}
 /* ---------- drinks showcase (home page + table menu) ----------
@@ -1583,7 +1585,7 @@ document.addEventListener("click",async e=>{const a=e.target.closest("a[data-tra
   else if(d.passget&&ui.mode==="guest")passSheet()
   else if(d.pact){b.disabled=true;try{await rpc("thali_pass_activate",{p_id:+d.pact,p_method:d.m});toast(ps().started);await loadStaffData();renderStaff()}catch(e){b.disabled=false;throw e}}
   else if(d.pcan)passCancelSheet(d.pcan,!!d.act);else if(b.id==="passNew")passNewSheet()
-  else if(d.plp){ui.pl.preset=d.plp;if(d.plp==="custom"){if(!ui.pl.from){ui.pl.from=istDate().slice(0,8)+"01";ui.pl.to=istDate()}renderOwner()}else{S.pl=null;renderOwner();await loadPL();renderOwner()}}
+  else if(d.plp){ui.pl.preset=d.plp;if(d.plp==="custom"){if(!ui.pl.from){ui.pl.from=bizDate().slice(0,8)+"01";ui.pl.to=bizDate()}renderOwner()}else{S.pl=null;renderOwner();await loadPL();renderOwner()}}
   else if(b.id==="plGo"){ui.pl.from=$("#plFrom").value;ui.pl.to=$("#plTo").value;if(!ui.pl.from||!ui.pl.to)return;S.pl=null;renderOwner();await loadPL();renderOwner()}
   else if(b.id==="expAdd"||b.id==="expAdd2")expSheet();else if(b.id==="plPrint")window.print()
   else if(d.voidexp){const L=t();openSheet(`<h2>${L.cancel}?</h2><p>${L.pl.voidExpQ}</p><div style="display:grid;gap:8px"><button class="big" type="button" id="veOk" data-id="${d.voidexp}">${L.cancel}</button><button class="ghost" type="button" id="vNo2">${L.dl.keep}</button></div>`)}
