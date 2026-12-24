@@ -17,7 +17,7 @@ type Inv = {
   items: { qty: number; price: number; amount: number; name_en: string; name_hi?: string }[]; shop?: { address?: string; phone?: string };
 };
 
-function mail(inv: Inv, link: string) {
+function mail(inv: Inv, link: string, review: string) {
   const at = new Date(inv.at);
   const day = at.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const tm = at.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
@@ -45,12 +45,17 @@ ${Number(inv.points_used) ? line("Reward points", "−" + rs(inv.points_used)) :
 ${line("Total", rs(inv.total), true)}
 ${due ? line("Received now", rs(Number(inv.total) - due)) + line("Due (pay later)", rs(due)) : ""}
 </table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;background:#F7F0E6;border-radius:12px"><tr><td style="padding:16px 10px;text-align:center">
+<p style="margin:0 0 8px;font-size:16px;font-weight:bold;color:#3A1D0E">How was your visit?</p>
+<p style="margin:0">${[1, 2, 3, 4, 5].map((n) => `<a href="${review}&r=${n}" style="display:inline-block;margin:0 3px;text-decoration:none;font-size:34px;line-height:40px;color:#8A4521" title="${n} star${n > 1 ? "s" : ""}">&#9733;</a>`).join("")}</p>
+<p style="margin:6px 0 0;font-size:13px;color:#7A5A44">Tap a star to rate us · <a href="${review}" style="color:#8A4521">Write a review</a></p>
+</td></tr></table>
 <p style="margin:20px 0 6px;text-align:center"><a href="${link}" style="display:inline-block;background:#8A4521;color:#F7F0E6;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px">View / Download invoice (PDF)</a></p>
 <p style="margin:14px 0 0;font-size:12px;color:#7A5A44;text-align:center;line-height:1.6">${esc(inv.shop?.address || "Metro Tower, Scheme No. 54, Vijay Nagar, Indore")}${inv.shop?.phone ? " · " + esc(inv.shop.phone) : ""}<br>This bill does not include GST.</p>
 </td></tr></table></td></tr></table></body></html>`;
   const text = `Annapurna - Pure Veg Cafe\nInvoice ${inv.no} · ${day}, ${tm}\n` +
     (inv.items || []).map((i) => `${i.qty} x ${i.name_en}  ${rs(i.amount)}`).join("\n") +
-    `\nTotal ${rs(inv.total)}${due ? ` (due ${rs(due)})` : ""}\nView / download: ${link}\nThis bill does not include GST.`;
+    `\nTotal ${rs(inv.total)}${due ? ` (due ${rs(due)})` : ""}\nView / download: ${link}\nHow was your visit? Rate us: ${review}\nThis bill does not include GST.`;
   return { html, text, subject: `Your Annapurna invoice ${inv.no} · ${rs(inv.total)}` };
 }
 
@@ -77,7 +82,8 @@ Deno.serve(async (req) => {
   if (ie || !inv) { await upd({ status: "failed", error: "invoice not found" }); return json({ error: "no invoice" }, 404); }
 
   const link = `${SITE}/invoice/?t=${pay.inv_token}`;
-  const { html, text, subject } = mail(inv as Inv, link);
+  const review = `${SITE}/review/?t=${pay.inv_token}`;
+  const { html, text, subject } = mail(inv as Inv, link, review);
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
