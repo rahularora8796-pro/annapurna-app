@@ -51,7 +51,8 @@ td .hi{display:block;font-size:13px;color:var(--soft)}
   <div class="tools" id="tools" hidden>
     <label><span id="lName">Invoice in the name of (optional)</span><input id="billTo" maxlength="80" autocomplete="organization" placeholder="Name / company"></label>
     <div class="btns">
-      <button class="pri" type="button" id="bPrint">Download / Print</button>
+      <button class="pri" type="button" id="bPdf">Download PDF</button>
+      <button class="sec" type="button" id="bPrint">Print</button>
       <button class="sec" type="button" id="bShare">Share</button>
     </div>
   </div>
@@ -62,13 +63,13 @@ td .hi{display:block;font-size:13px;color:var(--soft)}
 const URL_="https://rndhuavcicbchteshmgz.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuZGh1YXZjaWNiY2h0ZXNobWd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTIzNjgsImV4cCI6MjExMTI4ODM2OH0.552MhxJ8e8yn_wK7Xz61NPr6OL9Z6MQ0fFQGK5nEVWw";
 const tok=new URLSearchParams(location.search).get("t")||"";
 const hi=(new URLSearchParams(location.search).get("lang")||(()=>{try{return localStorage.getItem("annapurna-lang")}catch(e){return ""}})())==="hi";
-const T=hi?{inv:"इनवॉइस",no:"इनवॉइस नं.",date:"तारीख़",billTo:"बिल किसके नाम",order:"ऑर्डर",item:"आइटम",qty:"मात्रा",rate:"रेट",amt:"रकम",sub:"सबटोटल",off:c=>"ऑफ़र "+c,pts:"रिवॉर्ड पॉइंट्स",total:"कुल",paidBy:"भुगतान",due:"उधार (बाद में)",paidNow:"अभी मिला",paid:"भुगतान हुआ",table:"टेबल",dine:"कैफ़े में",online:"ऑनलाइन",pass:"थाली पास",cash:"कैश",upi:"UPI",dueM:"उधार",name:"इनवॉइस किसके नाम (चाहें तो)",ph:"नाम / कंपनी",print:"डाउनलोड / प्रिंट",share:"शेयर",thanks:"अन्नपूर्णा आने के लिए धन्यवाद!",nogst:"यह बिल GST रहित है।",bad:"यह इनवॉइस नहीं मिला। लिंक दोबारा जाँचें।",err:"इनवॉइस खुल नहीं पाया। दोबारा कोशिश करें।",copied:"लिंक कॉपी हो गया"}
- :{inv:"Invoice",no:"Invoice no.",date:"Date",billTo:"Billed to",order:"Order",item:"Item",qty:"Qty",rate:"Rate",amt:"Amount",sub:"Subtotal",off:c=>"Offer "+c,pts:"Reward points",total:"Total",paidBy:"Paid by",due:"Due (pay later)",paidNow:"Received now",paid:"PAID",table:"Table",dine:"Dine-in",online:"Online",pass:"Thali pass",cash:"Cash",upi:"UPI",dueM:"Due",name:"Invoice in the name of (optional)",ph:"Name / company",print:"Download / Print",share:"Share",thanks:"Thank you for visiting Annapurna!",nogst:"This bill does not include GST.",bad:"This invoice was not found. Please check the link.",err:"The invoice could not be opened. Please try again.",copied:"Link copied"};
+const T=hi?{inv:"इनवॉइस",no:"इनवॉइस नं.",date:"तारीख़",billTo:"बिल किसके नाम",order:"ऑर्डर",item:"आइटम",qty:"मात्रा",rate:"रेट",amt:"रकम",sub:"सबटोटल",off:c=>"ऑफ़र "+c,pts:"रिवॉर्ड पॉइंट्स",total:"कुल",paidBy:"भुगतान",due:"उधार (बाद में)",paidNow:"अभी मिला",paid:"भुगतान हुआ",table:"टेबल",dine:"कैफ़े में",online:"ऑनलाइन",pass:"थाली पास",cash:"कैश",upi:"UPI",dueM:"उधार",name:"इनवॉइस किसके नाम (चाहें तो)",ph:"नाम / कंपनी",pdf:"PDF डाउनलोड",making:"PDF बन रहा है…",pdfErr:"PDF नहीं बन पाया, प्रिंट से सेव करें",print:"प्रिंट",share:"शेयर",thanks:"अन्नपूर्णा आने के लिए धन्यवाद!",nogst:"यह बिल GST रहित है।",bad:"यह इनवॉइस नहीं मिला। लिंक दोबारा जाँचें।",err:"इनवॉइस खुल नहीं पाया। दोबारा कोशिश करें।",copied:"लिंक कॉपी हो गया"}
+ :{inv:"Invoice",no:"Invoice no.",date:"Date",billTo:"Billed to",order:"Order",item:"Item",qty:"Qty",rate:"Rate",amt:"Amount",sub:"Subtotal",off:c=>"Offer "+c,pts:"Reward points",total:"Total",paidBy:"Paid by",due:"Due (pay later)",paidNow:"Received now",paid:"PAID",table:"Table",dine:"Dine-in",online:"Online",pass:"Thali pass",cash:"Cash",upi:"UPI",dueM:"Due",name:"Invoice in the name of (optional)",ph:"Name / company",pdf:"Download PDF",making:"Making PDF…",pdfErr:"Could not make the PDF. Use Print and save as PDF.",print:"Print",share:"Share",thanks:"Thank you for visiting Annapurna!",nogst:"This bill does not include GST.",bad:"This invoice was not found. Please check the link.",err:"The invoice could not be opened. Please try again.",copied:"Link copied"};
 if(hi)document.documentElement.lang="hi";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const rs=n=>"₹"+(Math.round(+n*100)/100).toLocaleString("en-IN");
-$("#lName").textContent=T.name;$("#billTo").placeholder=T.ph;$("#bPrint").textContent=T.print;$("#bShare").textContent=T.share;
+$("#lName").textContent=T.name;$("#billTo").placeholder=T.ph;$("#bPrint").textContent=T.print;$("#bPdf").textContent=T.pdf;$("#bShare").textContent=T.share;
 function draw(d){
   const at=new Date(d.at),day=at.toLocaleDateString(hi?"hi-IN":"en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"}),
     tm=at.toLocaleTimeString(hi?"hi-IN":"en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"});
@@ -98,6 +99,28 @@ fetch(URL_+"/rest/v1/rpc/invoice_get",{method:"POST",headers:{apikey:KEY,Authori
  .catch(()=>{$("#out").innerHTML=`<div class="msg">${T.err}</div>`});
 $("#billTo").addEventListener("input",()=>D&&draw(D));
 $("#bPrint").onclick=()=>window.print();
+const lib=src=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+let busy=false;
+$("#bPdf").onclick=async()=>{if(busy||!D)return;busy=true;const b=$("#bPdf");b.textContent=T.making;b.disabled=true;
+  let box=null;
+  try{
+    if(!window.html2canvas)await lib("vendor/html2canvas.min.js");
+    if(!(window.jspdf&&window.jspdf.jsPDF))await lib("vendor/jspdf.umd.min.js");
+    try{await document.fonts.ready}catch(e){}
+    box=document.createElement("div");box.style.cssText="position:fixed;left:-10000px;top:0;width:760px;background:#fff";
+    const c=$("#out .inv").cloneNode(true);c.style.border="0";c.style.borderRadius="0";box.appendChild(c);document.body.appendChild(box);
+    const cv=await html2canvas(c,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false,windowWidth:800});
+    const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+    const W=210,M=10,iw=W-2*M,ih=cv.height*iw/cv.width,ph=297-2*M;
+    const img=cv.toDataURL("image/jpeg",0.92);
+    if(ih<=ph)pdf.addImage(img,"JPEG",M,M,iw,ih);
+    else{const sliceH=Math.floor(cv.width*ph/iw);for(let y=0,first=true;y<cv.height;y+=sliceH,first=false){
+      const s=document.createElement("canvas");s.width=cv.width;s.height=Math.min(sliceH,cv.height-y);
+      const g=s.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,s.width,s.height);g.drawImage(cv,0,-y);
+      if(!first)pdf.addPage();pdf.addImage(s.toDataURL("image/jpeg",0.92),"JPEG",M,M,iw,s.height*iw/s.width)}}
+    pdf.save("Annapurna-Invoice-"+String(D.no||"bill").replace(/[^A-Za-z0-9-]/g,"")+".pdf");
+  }catch(e){alert(T.pdfErr)}
+  finally{if(box)box.remove();busy=false;b.disabled=false;b.textContent=T.pdf}};
 $("#bShare").onclick=async()=>{const u=location.href;try{if(navigator.share){await navigator.share({title:document.title,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(u);$("#bShare").textContent=T.copied;setTimeout(()=>$("#bShare").textContent=T.share,2000)}catch(e){location.href="https://wa.me/?text="+encodeURIComponent(u)}};
 })();
