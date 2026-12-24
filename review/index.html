@@ -4,80 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Rate your visit · Annapurna</title>
+<title>Reviews · Annapurna</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://rndhuavcicbchteshmgz.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--cog:#8A4521;--cog2:#6E3618;--ink:#3A1D0E;--cream:#F7F0E6;--line:#E3CDB6;--soft:#7A5A44}
+:root{--cog:#8A4521;--cog2:#6E3618;--ink:#3A1D0E;--cream:#F7F0E6;--cream2:#EFE3D3;--line:#E3CDB6;--soft:#7A5A44}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Poppins,Hind,sans-serif}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Poppins,Hind,sans-serif;-webkit-text-size-adjust:100%}
 html[lang=hi] body{font-family:Hind,Poppins,sans-serif}
-.wrap{max-width:520px;margin:0 auto;padding:22px 16px 40px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 20px}
-.br{font-size:24px;font-weight:700;letter-spacing:5px;color:var(--cog);margin:0;line-height:1.1}
-.tag{font-size:11px;letter-spacing:3px;color:var(--cog2);font-weight:600;margin:4px 0 18px}
-h1{font-size:22px;margin:0 0 4px;line-height:1.3}
-.sub{font-size:14px;color:var(--soft);margin:0 0 18px}
-.stars{display:flex;gap:8px;justify-content:center;margin:8px 0 6px}
-.stars button{width:54px;height:54px;border-radius:12px;border:2px solid var(--line);background:var(--cream);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-.stars button svg{width:32px;height:32px;fill:var(--cream);stroke:var(--cog);stroke-width:1.6}
-.stars button.on{border-color:var(--cog);background:var(--cog)}
-.stars button.on svg{fill:var(--cream);stroke:var(--cream)}
-.lbl{text-align:center;font-size:15px;font-weight:600;color:var(--cog);min-height:24px;margin:0 0 16px}
-label{display:block;font-size:14px;color:var(--cog2);margin-bottom:6px}
-textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font:400 16px Poppins,Hind,sans-serif;color:var(--ink);background:#fff;resize:vertical}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:12px;border:2px solid var(--cog);font:600 16px Poppins,Hind,sans-serif;cursor:pointer;text-decoration:none;margin-top:14px}
-.pri{background:var(--cog);color:var(--cream)}.sec{background:var(--cream);color:var(--cog)}
-.btn:disabled{background:var(--line);border-color:var(--line);color:var(--soft);cursor:default}
-.ok{background:var(--cream);border-radius:12px;padding:14px;margin-top:16px;font-size:15px;line-height:1.5}
+button{font-family:inherit;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+.big button:active svg,.sm button:active svg{transform:scale(.88)}
+button:focus{outline:none}button:focus-visible{outline:2px solid var(--cog);outline-offset:1px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo{width:48px;height:48px;border-radius:12px;background:var(--cog);color:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;flex:none}
+.head b{display:block;font-size:18px;line-height:1.2}.head span{font-size:13px;color:var(--soft)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:14px}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--cog);color:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;flex:none}
+.who b{display:block;font-size:15px;line-height:1.2}.who small{font-size:12.5px;color:var(--soft)}
+.big{display:flex;justify-content:center;gap:clamp(2px,1.5vw,6px);margin:4px 0 2px}
+.big button{width:clamp(42px,14vw,52px);height:clamp(42px,14vw,52px);border:0;background:#fff;padding:4px;cursor:pointer;border-radius:10px;flex:none}
+.big svg{width:100%;height:100%;display:block}
+.st{fill:#fff;stroke:var(--cog);stroke-width:1.5}.st.on{fill:var(--cog)}
+.lv{text-align:center;font-size:14px;font-weight:600;color:var(--cog);min-height:22px;margin:0 0 10px}
+.subs{border-top:1px solid var(--line);padding-top:10px;margin-bottom:12px}
+.sub{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0}
+.sub>span:first-child{font-size:14px;min-width:0;flex:1 1 auto}.sub small{display:block;font-size:12px}
+.sm{display:flex;gap:0;flex:none}.sm button{width:clamp(28px,8.6vw,34px);height:clamp(28px,8.6vw,34px);border:0;background:#fff;padding:3px;cursor:pointer;border-radius:8px}.sm svg{width:100%;height:100%;display:block}
+textarea{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:400 16px Poppins,Hind,sans-serif;color:var(--ink);background:#fff;resize:vertical}
+textarea:focus{outline:2px solid var(--cog);outline-offset:0;border-color:var(--cog)}
+.pub{font-size:12.5px;color:var(--soft);margin:8px 0 0}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.btn{min-height:46px;padding:0 22px;border-radius:23px;border:1.5px solid var(--cog);font:600 15px Poppins,Hind,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.pri{background:var(--cog);color:var(--cream)}.sec{background:#fff;color:var(--cog)}
+.btn:disabled{background:var(--cream2);border-color:var(--cream2);color:var(--soft);cursor:default}
+.ok{background:var(--cog);color:var(--cream);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin-bottom:14px}
+.rv{border-top:1px solid var(--line);padding:14px 0 4px}
+.rline{display:flex;align-items:center;gap:8px;margin:6px 0 4px;font-size:12.5px;color:var(--soft)}
+.rs{display:inline-flex;gap:1px}.rs svg{width:15px;height:15px}
+.rv p,.txt{margin:4px 0 0;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.det{font-size:12.5px;color:var(--soft);margin-top:4px}
+.sum{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.avg{text-align:center;min-width:86px}.avg b{display:block;font-size:40px;line-height:1;color:var(--ink)}.avg small{font-size:12.5px;color:var(--soft)}
+.bars{flex:1;display:grid;gap:4px}
+.bar{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--soft)}
+.bar i{flex:1;height:8px;border-radius:4px;background:var(--cream2);overflow:hidden;display:block}.bar i u{display:block;height:100%;background:var(--cog)}
+h2{font-size:17px;margin:0 0 12px}
 .msg{text-align:center;font-size:16px;padding:20px 0}
-.note{background:var(--cog);color:var(--cream);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin:0 0 14px}
-.flash{animation:fl 1.2s ease-out}@keyframes fl{0%{background:var(--line)}100%{background:var(--cream)}}
-.foot{text-align:center;font-size:12.5px;color:var(--soft);margin-top:16px}
+.empty{font-size:14px;color:var(--soft);margin:4px 0}
+.foot{text-align:center;font-size:12.5px;color:var(--soft);margin-top:6px}
 </style>
 </head>
 <body>
-<div class="wrap"><div class="card" id="out"><div class="msg">Loading…</div></div><p class="foot">Annapurna · Metro Tower, Scheme No. 54, Vijay Nagar, Indore</p></div>
+<div class="wrap">
+  <div class="head"><div class="logo">A</div><div><b>Annapurna</b><span>Pure Veg Cafe · Metro Tower, Vijay Nagar, Indore</span></div></div>
+  <div id="mine"><div class="card"><div class="msg">Loading…</div></div></div>
+  <div class="card" id="all" hidden></div>
+  <p class="foot">annapurnaindore.com</p>
+</div>
 <script>
 (function(){
 const URL_="https://rndhuavcicbchteshmgz.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuZGh1YXZjaWNiY2h0ZXNobWd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTIzNjgsImV4cCI6MjExMTI4ODM2OH0.552MhxJ8e8yn_wK7Xz61NPr6OL9Z6MQ0fFQGK5nEVWw";
 const Q=new URLSearchParams(location.search),tok=Q.get("t")||"",r0=parseInt(Q.get("r")||"",10);
 const hi=(Q.get("lang")||(()=>{try{return localStorage.getItem("annapurna-lang")}catch(e){return ""}})())==="hi";
-const T=hi?{h:n=>n?`${n} जी, आपका अनुभव कैसा रहा?`:"आपका अनुभव कैसा रहा?",sub:no=>`बिल ${no} · स्टार चुनें`,lv:["","बहुत ख़राब","ठीक नहीं","ठीक-ठाक","अच्छा","बहुत बढ़िया!"],more:"और बताइए (चाहें तो)",ph:"खाना, सर्विस, सफ़ाई… जो भी कहना हो",send:"रिव्यू भेजें",upd:"रिव्यू बदलें",saving:"भेज रहे हैं…",thx:"धन्यवाद! आपका रिव्यू मिल गया।",good:"Google पर भी कुछ शब्द लिख देंगे तो दूसरे लोग भी हमें ढूँढ पाएँगे।",google:"Google पर रिव्यू दें",bad:"माफ़ कीजिए, आपकी बात हम तक पहुँच गई है। अगली बार और बेहतर करेंगे।",pick:"पहले स्टार चुनें",nf:"यह बिल नहीं मिला। लिंक दोबारा जाँचें।",err:"कुछ गड़बड़ हुई। दोबारा कोशिश करें।",saved:"सेव हो गया",auto:n=>`आपकी ${n} स्टार रेटिंग सेव हो गई। चाहें तो नीचे कुछ लिखें या स्टार बदलें।`,tapChange:"स्टार बदलने के लिए टैप करें, अपने आप सेव हो जाएगा",star:n=>n+" स्टार"}
- :{h:n=>n?`Hi ${n}, how was your visit?`:"How was your visit?",sub:no=>`Bill ${no} · tap the stars`,lv:["","Very bad","Not good","Okay","Good","Loved it!"],more:"Tell us more (optional)",ph:"Food, service, cleanliness… anything you like to share",send:"Send review",upd:"Update review",saving:"Sending…",thx:"Thank you! We got your review.",good:"Could you also write a few words on Google? It helps other people find us.",google:"Review us on Google",bad:"Sorry about that. Your feedback has reached us and we will do better next time.",pick:"Choose the stars first",nf:"This bill was not found. Please check the link.",err:"Something went wrong. Please try again.",saved:"Saved",auto:n=>`Your ${n}-star rating is saved. Add a few words below or change the stars if you like.`,tapChange:"Tap a star to change it. It saves by itself.",star:n=>n+(n>1?" stars":" star")};
+const T=hi?{pub:"सबको दिखेगा",lv:["","बहुत ख़राब","ठीक नहीं","ठीक-ठाक","अच्छा","बहुत बढ़िया"],food:"खाना",service:"सर्विस",amb:"माहौल",opt:"(चाहें तो)",ph:"इस जगह पर अपना अनुभव लिखें",pubNote:"आपका रिव्यू आपके पहले नाम के साथ सबको दिखेगा।",post:"पोस्ट करें",posting:"पोस्ट हो रहा है…",cancel:"रद्द करें",edit:"बदलें",posted:"✓ आपका रिव्यू पोस्ट हो गया। धन्यवाद!",google:"Google पर भी रिव्यू दें",yours:"आपका रिव्यू",all:"रिव्यू",n:c=>c+" रिव्यू",none:"अभी कोई रिव्यू नहीं। पहला रिव्यू आप लिखें!",pick:"पहले स्टार चुनें",tap:"स्टार चुनें, फिर पोस्ट दबाएँ",nf:"यह बिल नहीं मिला। लिंक दोबारा जाँचें।",err:"रिव्यू पोस्ट नहीं हुआ। इंटरनेट देखकर दोबारा कोशिश करें।",star:n=>n+" स्टार",now:"अभी",min:n=>n+" मिनट पहले",hr:n=>n+" घंटे पहले",day:n=>n+" दिन पहले",wr:"रिव्यू लिखें",bill:n=>"बिल "+n,cust:"ग्राहक"}
+ :{pub:"Posting publicly",lv:["","Terrible","Poor","Average","Good","Excellent"],food:"Food",service:"Service",amb:"Atmosphere",opt:"(optional)",ph:"Share details of your own experience at this place",pubNote:"Your review is shown publicly with your first name.",post:"Post",posting:"Posting…",cancel:"Cancel",edit:"Edit",posted:"✓ Your review is posted. Thank you!",google:"Also review us on Google",yours:"Your review",all:"Reviews",n:c=>c+(c===1?" review":" reviews"),none:"No reviews yet. Be the first to write one!",pick:"Choose the stars first",tap:"Choose the stars, then tap Post",nf:"This bill was not found. Please check the link.",err:"The review could not be posted. Check the internet and try again.",star:n=>n+(n>1?" stars":" star"),now:"just now",min:n=>n+" min ago",hr:n=>n+(n>1?" hours ago":" hour ago"),day:n=>n+(n>1?" days ago":" day ago"),wr:"Write a review",bill:n=>"Bill "+n,cust:"Customer"};
 if(hi)document.documentElement.lang="hi";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const call=(fn,body)=>fetch(URL_+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(async r=>{if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||"error");return r.json()});
-const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
-let D=null,rating=0,saved=false;
-function paint(){document.querySelectorAll(".stars button").forEach((b,i)=>{b.classList.toggle("on",i<rating);b.setAttribute("aria-pressed",i<rating?"true":"false")});$("#lv").textContent=T.lv[rating]||""}
-function done(){const g=D.google&&/^https:\/\//.test(D.google)?D.google:"";
-  $("#res").innerHTML=`<div class="ok"><b>${T.thx}</b><br>${rating>=4?(g?T.good:""):T.bad}</div>${rating>=4&&g?`<a class="btn pri" href="${esc(g)}" target="_blank" rel="noopener">${T.google}</a>`:""}`;
-  $("#send").textContent=T.upd}
-async function send(quiet){if(!rating){if(!quiet)alert(T.pick);return}const b=$("#send");b.disabled=true;b.textContent=T.saving;
-  try{await call("review_submit",{p_token:tok,p_rating:rating,p_comment:$("#cm").value||""});saved=true;done();
-    if(quiet){$("#top").innerHTML=`<p class="note">✓ ${esc(T.auto(rating))}</p>`;$("#tc").hidden=false}
-    else{try{document.activeElement&&document.activeElement.blur()}catch(e){}b.textContent="✓ "+T.saved;const ok=$("#res .ok");if(ok){ok.classList.remove("flash");void ok.offsetWidth;ok.classList.add("flash");ok.scrollIntoView({behavior:"smooth",block:"center"})}
-      setTimeout(()=>{if(b.textContent==="✓ "+T.saved)b.textContent=T.upd},2500)}}
-  catch(e){if(!quiet)alert(T.err);b.textContent=saved?T.upd:T.send}finally{b.disabled=false}}
-function draw(){
-  $("#out").innerHTML=`<p class="br">ANNAPURNA</p><p class="tag">PURE VEG CAFE</p>
-  <div id="top"></div><h1>${esc(T.h(D.name))}</h1><p class="sub">${esc(T.sub(D.no))}</p>
-  <div class="stars" role="group">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" aria-label="${esc(T.star(n))}">${star}</button>`).join("")}</div>
-  <p class="lbl" id="lv"></p><p class="sub" id="tc" style="text-align:center;margin:-10px 0 16px" hidden>${T.tapChange}</p>
-  <label for="cm">${T.more}</label><textarea id="cm" maxlength="1000" placeholder="${esc(T.ph)}">${esc(D.comment||"")}</textarea>
-  <button class="btn pri" type="button" id="send">${D.rating?T.upd:T.send}</button><div id="res"></div>`;
-  let st=0;document.querySelectorAll(".stars button").forEach(b=>b.onclick=()=>{rating=+b.dataset.r;paint();clearTimeout(st);st=setTimeout(()=>send(false),450)});
-  $("#send").onclick=()=>send(false);paint()}
-call("review_get",{p_token:tok}).then(d=>{if(!d){$("#out").innerHTML=`<div class="msg">${T.nf}</div>`;return}D=d;
-  rating=r0>=1&&r0<=5?r0:(d.rating||0);draw();
-  // a star tapped in the email counts at once; the comment can follow
-  if(r0>=1&&r0<=5&&r0!==d.rating)send(true);else if(d.rating){saved=true;done()}})
- .catch(()=>{$("#out").innerHTML=`<div class="msg">${T.err}</div>`});
+const P="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z";
+const svg=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="st${on?" on":""}" d="${P}"/></svg>`;
+const stars=n=>`<span class="rs" aria-label="${esc(T.star(n))}">${[1,2,3,4,5].map(i=>svg(i<=n)).join("")}</span>`;
+const ago=a=>{const s=(Date.now()-new Date(a).getTime())/1000;if(s<90)return T.now;if(s<3600)return T.min(Math.round(s/60));if(s<86400)return T.hr(Math.round(s/3600));if(s<86400*7)return T.day(Math.round(s/86400));return new Date(a).toLocaleDateString(hi?"hi-IN":"en-IN",{day:"numeric",month:"short",year:"numeric"})};
+const ini=n=>(String(n||"?").trim()[0]||"?").toUpperCase();
+const det=r=>[r.food?T.food+": "+r.food+"/5":"",r.service?T.service+": "+r.service+"/5":"",r.ambience?T.amb+": "+r.ambience+"/5":""].filter(Boolean).join(" · ");
+let D=null,F={rating:0,food:0,service:0,ambience:0},justPosted=false;
+
+// write / edit, like Google: stars, three optional stars, text, then Post
+function form(edit){
+  const name=D.display||D.name||T.cust;
+  $("#mine").innerHTML=`<div class="card"><div class="who"><div class="av">${esc(ini(name))}</div><div><b>${esc(name)}</b><small>${T.pub} · ${esc(T.bill(D.no))}</small></div></div>
+  <div class="big" role="group" aria-label="${esc(T.wr)}">${[1,2,3,4,5].map(n=>`<button type="button" data-k="rating" data-v="${n}" aria-label="${esc(T.star(n))}">${svg(n<=F.rating)}</button>`).join("")}</div>
+  <p class="lv" id="lv">${F.rating?T.lv[F.rating]:T.tap}</p>
+  <div class="subs">${[["food",T.food],["service",T.service],["ambience",T.amb]].map(([k,l])=>`<div class="sub"><span>${l}<small style="color:var(--soft)">${T.opt}</small></span><span class="sm">${[1,2,3,4,5].map(n=>`<button type="button" data-k="${k}" data-v="${n}" aria-label="${esc(l+" "+T.star(n))}">${svg(n<=F[k])}</button>`).join("")}</span></div>`).join("")}</div>
+  <textarea id="cm" maxlength="1000" placeholder="${esc(T.ph)}">${esc(edit?D.comment||"":"")}</textarea>
+  <p class="pub">${T.pubNote}</p>
+  <div class="acts">${edit?`<button class="btn sec" type="button" id="cancel">${T.cancel}</button>`:""}<button class="btn pri" type="button" id="post" ${F.rating?"":"disabled"}>${T.post}</button></div></div>`;
+  document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=+b.dataset.v;F[k]=(k!=="rating"&&F[k]===v)?0:v;paint()});
+  $("#post").onclick=post;if(edit)$("#cancel").onclick=mine}
+function paint(){document.querySelectorAll("[data-k]").forEach(b=>{const on=+b.dataset.v<=F[b.dataset.k];b.querySelector("path").classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
+  $("#lv").textContent=F.rating?T.lv[F.rating]:T.tap;$("#post").disabled=!F.rating}
+async function post(){if(!F.rating){alert(T.pick);return}const b=$("#post");b.disabled=true;b.textContent=T.posting;
+  const c=$("#cm").value||"";
+  try{await call("review_submit",{p_token:tok,p_rating:F.rating,p_comment:c,p_food:F.food||null,p_service:F.service||null,p_ambience:F.ambience||null});
+    D.rating=F.rating;D.food=F.food||null;D.service=F.service||null;D.ambience=F.ambience||null;D.comment=c.trim()||null;D.at=new Date().toISOString();justPosted=true;mine();loadAll();window.scrollTo({top:0,behavior:"smooth"})}
+  catch(e){alert(T.err);b.disabled=false;b.textContent=T.post}}
+// the customer's own posted review, with Edit
+function mine(){const name=D.display||D.name||T.cust,g=D.google&&/^https:\/\//.test(D.google)?D.google:"";
+  $("#mine").innerHTML=`${justPosted?`<div class="ok">${T.posted}${D.rating>=4&&g?`<div style="margin-top:10px"><a class="btn sec" href="${esc(g)}" target="_blank" rel="noopener">${T.google}</a></div>`:""}</div>`:""}
+  <div class="card"><h2>${T.yours}</h2><div class="who" style="margin-bottom:0"><div class="av">${esc(ini(name))}</div><div><b>${esc(name)}</b><small>${T.pub}</small></div></div>
+  <div class="rline">${stars(D.rating)}<span>${esc(ago(D.at||new Date()))}</span></div>${det(D)?`<div class="det">${esc(det(D))}</div>`:""}${D.comment?`<p class="txt">${esc(D.comment)}</p>`:""}
+  <div class="acts"><button class="btn sec" type="button" id="edit">${T.edit}</button></div></div>`;
+  $("#edit").onclick=()=>{F={rating:D.rating,food:D.food||0,service:D.service||0,ambience:D.ambience||0};justPosted=false;form(true)}}
+// everyone's reviews: average, bars, latest first
+async function loadAll(){try{const a=await call("review_public",{p_limit:20});const el=$("#all");el.hidden=false;const n=+a.count||0;
+  if(!n){el.innerHTML=`<h2>${T.all}</h2><p class="empty">${T.none}</p>`;return}
+  const mx=Math.max(1,...[1,2,3,4,5].map(i=>+a.dist[i]||0));
+  el.innerHTML=`<h2>${T.all}</h2><div class="sum"><div class="avg"><b>${esc(a.avg)}</b>${stars(Math.round(+a.avg))}<br><small>${esc(T.n(n))}</small></div><div class="bars">${[5,4,3,2,1].map(i=>`<div class="bar"><span>${i}</span><i><u style="width:${Math.round((+a.dist[i]||0)/mx*100)}%"></u></i></div>`).join("")}</div></div>
+  ${(a.list||[]).map(r=>`<div class="rv"><div class="who" style="margin-bottom:0"><div class="av" style="width:34px;height:34px;font-size:15px">${esc(ini(r.name))}</div><b>${esc(r.name)}</b></div><div class="rline">${stars(r.rating)}<span>${esc(ago(r.at))}</span></div>${det(r)?`<div class="det">${esc(det(r))}</div>`:""}${r.comment?`<p>${esc(r.comment)}</p>`:""}</div>`).join("")}`}catch(e){}}
+call("review_get",{p_token:tok}).then(d=>{if(!d){$("#mine").innerHTML=`<div class="card"><div class="msg">${T.nf}</div></div>`;loadAll();return}D=d;
+  if(d.rating&&!(r0>=1&&r0<=5&&r0!==d.rating))mine();
+  else{F={rating:r0>=1&&r0<=5?r0:(d.rating||0),food:d.food||0,service:d.service||0,ambience:d.ambience||0};form(!!d.rating)}
+  loadAll()})
+ .catch(()=>{$("#mine").innerHTML=`<div class="card"><div class="msg">${T.err}</div></div>`;loadAll()});
 })();
 </script>
 </body>
