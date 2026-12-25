@@ -43,6 +43,7 @@ td .hi{display:block;font-size:13px;color:var(--soft)}
 .foot{margin-top:18px;border-top:1px dashed var(--line);padding-top:12px;font-size:12.5px;color:var(--soft);line-height:1.6;text-align:center}
 .msg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px;text-align:center;font-size:16px}
 @media(max-width:560px){.inv{padding:18px 14px}.top{flex-direction:column}.ttl{text-align:left}.meta{grid-template-columns:1fr}.br{font-size:22px}}
+.nv{background:var(--cream);border:1.5px dashed var(--cog);border-radius:12px;margin:14px 0 0;padding:12px 14px}.nv b{color:var(--cog)}.nv p{margin:4px 0 0;font-size:14px}.nv .code{display:block;font:700 22px Poppins,sans-serif;letter-spacing:3px;color:var(--cog);margin-top:6px}
 @media print{@page{size:A4;margin:12mm}html,body{background:#fff}.wrap{padding:0;max-width:none}.tools{display:none}.inv{border:0;padding:0}}
 </style>
 </head>
@@ -58,14 +59,15 @@ td .hi{display:block;font-size:13px;color:var(--soft)}
     </div>
   </div>
   <div id="out"><div class="msg">Loading invoice…</div></div>
+  <div class="nv" id="nv" hidden><b id="nvT"></b><p id="nvD"></p><span class="code">AGAIN20</span></div>
 </div>
 <script>
 (function(){
 const URL_="https://rndhuavcicbchteshmgz.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuZGh1YXZjaWNiY2h0ZXNobWd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTIzNjgsImV4cCI6MjExMTI4ODM2OH0.552MhxJ8e8yn_wK7Xz61NPr6OL9Z6MQ0fFQGK5nEVWw";
 const tok=new URLSearchParams(location.search).get("t")||"";
 const hi=(new URLSearchParams(location.search).get("lang")||(()=>{try{return localStorage.getItem("annapurna-lang")}catch(e){return ""}})())==="hi";
-const T=hi?{inv:"इनवॉइस",no:"इनवॉइस नं.",date:"तारीख़",billTo:"बिल किसके नाम",order:"ऑर्डर",item:"आइटम",qty:"मात्रा",rate:"रेट",amt:"रकम",sub:"सबटोटल",off:c=>"ऑफ़र "+c,pts:"रिवॉर्ड पॉइंट्स",total:"कुल",paidBy:"भुगतान",due:"उधार (बाद में)",paidNow:"अभी मिला",paid:"भुगतान हुआ",table:"टेबल",dine:"कैफ़े में",online:"ऑनलाइन",pass:"थाली पास",cash:"कैश",upi:"UPI",dueM:"उधार",name:"इनवॉइस किसके नाम (चाहें तो)",ph:"नाम / कंपनी",pdf:"PDF डाउनलोड",making:"PDF बन रहा है…",pdfErr:"PDF नहीं बन पाया, प्रिंट से सेव करें",print:"प्रिंट",share:"शेयर",thanks:"अन्नपूर्णा आने के लिए धन्यवाद!",nogst:"यह बिल GST रहित है।",bad:"यह इनवॉइस नहीं मिला। लिंक दोबारा जाँचें।",err:"इनवॉइस खुल नहीं पाया। दोबारा कोशिश करें।",copied:"लिंक कॉपी हो गया",rateUs:"रिव्यू दें"}
- :{inv:"Invoice",no:"Invoice no.",date:"Date",billTo:"Billed to",order:"Order",item:"Item",qty:"Qty",rate:"Rate",amt:"Amount",sub:"Subtotal",off:c=>"Offer "+c,pts:"Reward points",total:"Total",paidBy:"Paid by",due:"Due (pay later)",paidNow:"Received now",paid:"PAID",table:"Table",dine:"Dine-in",online:"Online",pass:"Thali pass",cash:"Cash",upi:"UPI",dueM:"Due",name:"Invoice in the name of (optional)",ph:"Name / company",pdf:"Download PDF",making:"Making PDF…",pdfErr:"Could not make the PDF. Use Print and save as PDF.",print:"Print",share:"Share",thanks:"Thank you for visiting Annapurna!",nogst:"This bill does not include GST.",bad:"This invoice was not found. Please check the link.",err:"The invoice could not be opened. Please try again.",copied:"Link copied",rateUs:"Rate your visit"};
+const T=hi?{inv:"इनवॉइस",no:"इनवॉइस नं.",date:"तारीख़",billTo:"बिल किसके नाम",order:"ऑर्डर",item:"आइटम",qty:"मात्रा",rate:"रेट",amt:"रकम",sub:"सबटोटल",off:c=>"ऑफ़र "+c,pts:"रिवॉर्ड पॉइंट्स",total:"कुल",paidBy:"भुगतान",due:"उधार (बाद में)",paidNow:"अभी मिला",paid:"भुगतान हुआ",table:"टेबल",dine:"कैफ़े में",online:"ऑनलाइन",pass:"थाली पास",cash:"कैश",upi:"UPI",dueM:"उधार",name:"इनवॉइस किसके नाम (चाहें तो)",ph:"नाम / कंपनी",pdf:"PDF डाउनलोड",making:"PDF बन रहा है…",pdfErr:"PDF नहीं बन पाया, प्रिंट से सेव करें",print:"प्रिंट",share:"शेयर",thanks:"अन्नपूर्णा आने के लिए धन्यवाद!",nogst:"यह बिल GST रहित है।",bad:"यह इनवॉइस नहीं मिला। लिंक दोबारा जाँचें।",err:"इनवॉइस खुल नहीं पाया। दोबारा कोशिश करें।",copied:"लिंक कॉपी हो गया",rateUs:"रिव्यू दें",nvT:"फिर आइए: अगली बार ₹20 की छूट",nvD:"अगली बार ₹100 या ज़्यादा के बिल पर यह कोड लगाएँ।"}
+ :{inv:"Invoice",no:"Invoice no.",date:"Date",billTo:"Billed to",order:"Order",item:"Item",qty:"Qty",rate:"Rate",amt:"Amount",sub:"Subtotal",off:c=>"Offer "+c,pts:"Reward points",total:"Total",paidBy:"Paid by",due:"Due (pay later)",paidNow:"Received now",paid:"PAID",table:"Table",dine:"Dine-in",online:"Online",pass:"Thali pass",cash:"Cash",upi:"UPI",dueM:"Due",name:"Invoice in the name of (optional)",ph:"Name / company",pdf:"Download PDF",making:"Making PDF…",pdfErr:"Could not make the PDF. Use Print and save as PDF.",print:"Print",share:"Share",thanks:"Thank you for visiting Annapurna!",nogst:"This bill does not include GST.",bad:"This invoice was not found. Please check the link.",err:"The invoice could not be opened. Please try again.",copied:"Link copied",rateUs:"Rate your visit",nvT:"Come back soon: ₹20 off your next visit",nvD:"Use this code on your next bill of ₹100 or more."};
 if(hi)document.documentElement.lang="hi";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -96,7 +98,7 @@ function draw(d){
 }
 let D=null;
 fetch(URL_+"/rest/v1/rpc/invoice_get",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_token:tok})})
- .then(r=>r.ok?r.json():Promise.reject(r)).then(d=>{if(!d){$("#out").innerHTML=`<div class="msg">${T.bad}</div>`;return}D=d;$("#tools").hidden=false;draw(d)})
+ .then(r=>r.ok?r.json():Promise.reject(r)).then(d=>{if(!d){$("#out").innerHTML=`<div class="msg">${T.bad}</div>`;return}D=d;$("#tools").hidden=false;draw(d);$("#nvT").textContent=T.nvT;$("#nvD").textContent=T.nvD;$("#nv").hidden=false})
  .catch(()=>{$("#out").innerHTML=`<div class="msg">${T.err}</div>`});
 $("#billTo").addEventListener("input",()=>D&&draw(D));
 $("#bPrint").onclick=()=>window.print();
