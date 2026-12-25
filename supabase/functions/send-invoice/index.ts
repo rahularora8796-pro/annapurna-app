@@ -47,7 +47,7 @@ ${due ? line("Received now", rs(Number(inv.total) - due)) + line("Due (pay later
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;border:1.5px dashed #8A4521;border-radius:12px"><tr><td style="padding:12px 14px">
 <p style="margin:0;font-size:15px;font-weight:bold;color:#8A4521">Come back soon: ₹20 off your next visit</p>
-<p style="margin:4px 0 0;font-size:13px;color:#7A5A44">Use this code on your next bill of ₹100 or more.</p>
+<p style="margin:4px 0 0;font-size:13px;color:#7A5A44">Use this code on your next bill of ₹200 or more.</p>
 <p style="margin:6px 0 0;font-size:22px;font-weight:bold;letter-spacing:3px;color:#8A4521">AGAIN20</p>
 </td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;background:#F7F0E6;border-radius:12px"><tr><td style="padding:16px 10px;text-align:center">
@@ -60,7 +60,7 @@ ${due ? line("Received now", rs(Number(inv.total) - due)) + line("Due (pay later
 </td></tr></table></td></tr></table></body></html>`;
   const text = `Annapurna - Pure Veg Cafe\nInvoice ${inv.no} · ${day}, ${tm}\n` +
     (inv.items || []).map((i) => `${i.qty} x ${i.name_en}  ${rs(i.amount)}`).join("\n") +
-    `\nTotal ${rs(inv.total)}${due ? ` (due ${rs(due)})` : ""}\nView / download: ${link}\nNext visit: ₹20 off with code AGAIN20 (bill ₹100+)\nHow was your visit? Rate us: ${review}\nThis bill does not include GST.`;
+    `\nTotal ${rs(inv.total)}${due ? ` (due ${rs(due)})` : ""}\nView / download: ${link}\nNext visit: ₹20 off with code AGAIN20 (bill ₹200+)\nHow was your visit? Rate us: ${review}\nThis bill does not include GST.`;
   return { html, text, subject: `Your Annapurna invoice ${inv.no} · ${rs(inv.total)}` };
 }
 
