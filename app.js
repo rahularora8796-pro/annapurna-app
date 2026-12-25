@@ -428,7 +428,7 @@ async function tcGo(method){const L=t(),B=L.tb;document.querySelectorAll("#tcBod
   loadPass().then(refreshGuest);
   if(method==="upi"&&total&&SET.upi_id)return upiSheet(total,net);
   cashDone(total||net)}
-// come-back coupon shown after paying (offer AGAIN20: ₹20 off a ₹100+ bill, once per customer)
+// come-back coupon shown after paying (offer AGAIN20: ₹20 off a ₹200+ bill, once per customer)
 const NEXT_CODE="AGAIN20";
 function nextVisit(){const L=t();return `<div style="background:var(--cream);border:1.5px dashed var(--cog);border-radius:12px;margin:12px 0;padding:12px 14px"><b style="color:var(--cog)">${L.nvT}</b><p class="note" style="margin:4px 0 0">${L.nvD}</p><p style="font:700 22px Poppins,sans-serif;letter-spacing:3px;color:var(--cog);margin:6px 0 0">${NEXT_CODE}</p></div>`}
 function cashDone(total){const B=t().tb;openSheet(`<h2>${B.sentT}</h2><p>${B.cashMsg(rs(total))}</p>${rwAfter(total)}${nextVisit()}<button class="big" type="button" id="tcOk" style="width:100%">${B.ok}</button>`);$("#tcOk").onclick=closeSheet}
