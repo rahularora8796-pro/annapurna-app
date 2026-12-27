@@ -295,7 +295,7 @@ function zoomSheet(id){const m=byId(id),L=t();if(!m)return;openSheet(`<div class
 /* smart add-ons: what people actually order together, else simple pairing rules */
 const BEV=["cold","shakes","mocktail","icetea","hotbev","chai"],FOOD=["sandwich","pizza","bread","maggi","fries","chinese","roti","dal","sabzi","paneer","rice","sides","thali"];
 function suggestions(){if(!ui.cart.length)return[];const inCart=new Set(ui.cart.map(c=>c.id)),items=ui.cart.map(c=>byId(c.id)).filter(Boolean),cats=new Set(items.map(m=>m.category_id));
-  const out=[],ok=m=>m&&m.available&&!m.archived,add=id=>{const m=byId(id);if(ok(m)&&!inCart.has(id)&&!out.includes(id))out.push(id)};
+  const out=[],ok=m=>m&&m.available&&!m.archived,add=id=>{const m=byId(id);if(ok(m)&&!isAddon(m)&&!inCart.has(id)&&!out.includes(id))out.push(id)};
   const pick=re=>MENU.find(m=>ok(m)&&re.test(m.name_en||""))?.id,has=re=>items.some(m=>re.test(m.name_en||""));
   const best=cat=>MENU.filter(m=>m.category_id===cat&&ok(m)&&!isAddon(m)).sort((a,b)=>(b.image_url?1:0)-(a.image_url?1:0)||a.sort-b.sort)[0]?.id;
   const hasBev=[...cats].some(c=>BEV.includes(c)),snack=["sandwich","pizza","bread","maggi","fries","chinese"].some(c=>cats.has(c)),meal=["dal","sabzi","paneer","rice","thali"].some(c=>cats.has(c)),curry=["dal","sabzi","paneer"].some(c=>cats.has(c));
@@ -309,6 +309,8 @@ function suggestions(){if(!ui.cart.length)return[];const inCart=new Set(ui.cart.
   if(cats.has("chinese")&&has(/rice|noodles/i)&&!has(/manchurian/i))add(pick(/^gravy manchurian$/i));
   if(cats.has("chinese")&&has(/manchurian/i)&&!has(/rice|noodles/i))add(pick(/^(veg )?hakka noodles$/i)||pick(/^fried rice$/i));
   if(["sandwich","pizza","bread","maggi"].some(c=>cats.has(c))&&!cats.has("fries"))add(pick(/^peri peri fries$/i)||best("fries"));
+  // a sweet finish: gulab jamun after a meal, brownie with snacks or coffee
+  if(!cats.has("dessert")){if(meal)add(pick(/^gulab jamun/i));else if(snack||has(/coffee|shake|latte/i))add(pick(/^chocolate brownie$/i))}
   // 2. what other guests ordered with it
   ui.cart.forEach(c=>(PAIRS[c.id]||[]).forEach(id=>{const m=byId(id);if(m&&(BEV.includes(m.category_id)?!hasBev:true))add(id)}));
   // 3. a drink with snacks, a snack with drinks
@@ -338,11 +340,17 @@ function suggHtml(pfx){const L=t(),dl=cartDeals().slice(0,1),sg=suggestions().fi
   const cards=dl.map(x=>{const m=byId(x.id);return `<button class="sg" type="button" data-${pfx}deal="${esc(x.id)}" data-src="${esc(x.src)}">${img(m)}<div>${esc(nm(m))} <span class="tag">${L.deal}</span><b>+ ${rs(x.price)}</b></div></button>`}).concat(sg.slice(0,3-dl.length).map(id=>{const m=byId(id);return `<button class="sg" type="button" data-${pfx}add="${esc(id)}">${img(m)}<div>${esc(nm(m))}<b>+ ${rs(m.price)}</b></div></button>`}));
   return cards.length?`<h3 style="font-size:15px;margin-top:12px">${L.goes}</h3><div class="sugg">${cards.join("")}</div>`:""}
 function syncBack(){const b=$("#hBack");if(b)b.hidden=!(ui.mode==="guest"&&!ui.table&&(ui.online||ui.track))}
-function renderCart(){syncBack();syncMenuQty();if(!ui.cart.length)SUGG_SHOWN.clear();if(ui.online){$("#cartbar").style.display="";return renderCartOnline()}if(!ui.table){$("#cartcol").innerHTML="";$("#cartbar").style.display="none";return}$("#cartbar").style.display="";
+// Office Chai Box carries a fixed packaging charge: one "pack1" line per box, kept in step automatically.
+const PACK_FOR={chai6:"pack1"};
+function syncPack(){for(const [box,pk] of Object.entries(PACK_FOR)){const n=cartN(box),m=byId(pk),i=ui.cart.findIndex(c=>c.id===pk);
+  if(!n||!m){if(i>=0)ui.cart.splice(i,1);continue}
+  if(i>=0)ui.cart[i].qty=n;else ui.cart.push({key:pk,id:pk,qty:n,price:m.price,jain:false,dealFrom:null})}}
+const isPackLine=c=>Object.values(PACK_FOR).includes(c.id);
+function renderCart(){syncPack();syncBack();syncMenuQty();if(!ui.cart.length)SUGG_SHOWN.clear();if(ui.online){$("#cartbar").style.display="";return renderCartOnline()}if(!ui.table){$("#cartcol").innerHTML="";$("#cartbar").style.display="none";return}$("#cartbar").style.display="";
   const L=t(),sub=netSub(),PF=passFree(ui.cart),cnt=ui.cart.reduce((s,i)=>s+i.qty,0),mine=ui.status.orders,billSub=mine.reduce((s,o)=>s+o.subtotal,0);
   let h=`<div class="panel"><h2>${L.cart} · ${esc(ui.table)}</h2>${CUST&&CUST.name&&CUST.phone?`<p class="note" style="margin:-4px 0 8px">${esc(L.asWho(CUST.name,maskP(CUST.phone)))} · <button type="button" id="whoBtn" class="link">${L.change}</button>${PROF&&custLogin()==="off"?` · <button type="button" id="profBtn" class="link"><b>${PROF.points} ${L.acct.points}</b> · ${L.prof.btn}</button>`:""}</p>`:""}`;
   h+=ui.cart.length?ui.cart.map((c,i)=>`<div class="line"><div>${esc(nm(byId(c.id)))}${c.dealFrom?` <span class="tag">${L.deal}</span>`:""}${PF[i]?`<div class="passNote">${ps().free(PF[i],c.qty-PF[i],rs(c.price))}</div>`:""}</div>
-    ${qtyCtl(c,i,"")}<div class="num">${rs(c.price*(c.qty-PF[i]))}</div></div>`).join("")+suggHtml("")+
+    ${(isPackLine(c)?`<span class="note">${c.qty}×</span>`:qtyCtl(c,i,""))}<div class="num">${rs(c.price*(c.qty-PF[i]))}</div></div>`).join("")+suggHtml("")+
     `<label class="opt packOpt"><input type="checkbox" data-pk="1"${ui.pack?" checked":""}> <span><b>${L.pack.opt}</b><span class="note" style="display:block">${L.pack.note}</span></span></label>`+
     `<div class="sum"><b>${L.total}</b><b class="num">${rs(sub)}</b></div><button class="big" type="button" id="placeBtn">${L.tb.go(rs(sub))}</button>`:`<p class="empty">${L.empty}</p>`;
   h+=`<div class="quick"><button class="ghost" type="button" data-call="waiter">${L.waiter}</button><button class="ghost" type="button" data-call="paani">${L.water}</button><button class="ghost" type="button" id="fbOpen"${mine.length?"":" disabled"}>${L.tb.fb}</button></div>`;
@@ -430,7 +438,7 @@ function renderTC(){const L=t(),B=L.tb,sub=netSub(),PF=passFree(ui.cart),pv=TCPV
   if(!ui.cart.length){closeSheet();renderCart();return}
   const keepCode=(($("#tcCode")||{}).value||ui.bill.code||""),keepPts=!!($("#tcPts")&&$("#tcPts").checked);
   const prev=pv&&pv.subtotal?pv.subtotal:0,pts=pv&&pv.points?pv.points:0,ptOff=keepPts&&pts>=5&&sub+prev>=ptsMinBill(pv)?Math.min(Math.floor(pts/5),sub+prev):0;
-  box.innerHTML=`${ui.cart.map((c,i)=>`<div class="line"><div>${esc(nm(byId(c.id)))}${c.dealFrom?` <span class="tag">${L.deal}</span>`:""}${PF[i]?`<div class="passNote">${ps().free(PF[i],c.qty-PF[i],rs(c.price))}</div>`:""}</div>${qtyCtl(c,i,"tc")}<div class="num">${rs(c.price*(c.qty-PF[i]))}</div></div>`).join("")}
+  box.innerHTML=`${ui.cart.map((c,i)=>`<div class="line"><div>${esc(nm(byId(c.id)))}${c.dealFrom?` <span class="tag">${L.deal}</span>`:""}${PF[i]?`<div class="passNote">${ps().free(PF[i],c.qty-PF[i],rs(c.price))}</div>`:""}</div>${(isPackLine(c)?`<span class="note">${c.qty}×</span>`:qtyCtl(c,i,"tc"))}<div class="num">${rs(c.price*(c.qty-PF[i]))}</div></div>`).join("")}
   ${suggHtml("tc")}<a class="ghost addMore" href="#menu" id="tcMore">${B.addMore}</a>
   <label class="opt packOpt"><input type="checkbox" data-pk="1"${ui.pack?" checked":""}> <span><b>${L.pack.opt}</b><span class="note" style="display:block">${L.pack.note}</span></span></label>
   ${prev?`<div class="line" style="grid-template-columns:1fr auto"><span>${B.earlier}</span><span class="num">${rs(prev)}</span></div>`:""}
