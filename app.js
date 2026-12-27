@@ -263,9 +263,12 @@ const COMBOS=[{id:"lunch2",en:"Lunch for 2",hi:"2 लोगों का लं�
 const cmbOk=c=>c.items.every(([id])=>{const m=byId(id);return m&&m.available&&!m.archived});
 const cmbSum=c=>c.items.reduce((s,[id,n])=>s+byId(id).price*n,0);
 function comboSec(browse){const L=t(),hi=ui.lang==="hi",list=COMBOS.filter(cmbOk);if(!list.length)return"";
-  return `<div class="sec"><h2>${esc(L.cmb.h)}</h2><div class="grid">${list.map(c=>{const x=cmbSum(c);return `<article class="dish cmb"><h3><span class="veg" title="Veg"></span>${esc(hi?c.hi:c.en)}</h3>
+  return `<div class="sec"><h2>${esc(L.cmb.h)}</h2><div class="grid">${list.map(c=>{const x=cmbSum(c);const ph=c.items.map(([id])=>byId(id)).filter(m=>m.image_url).slice(0,3);
+    const body=`<h3><span class="veg" title="Veg"></span>${esc(hi?c.hi:c.en)}</h3>
     <div><div class="price">${rs(x)}</div>${browse?"":`<button class="add" type="button" data-cmb="${esc(c.id)}">${L.cmb.add}</button>`}</div>
-    <p>${esc(c.items.map(([id,n])=>n+"× "+nm(byId(id))).join(" · "))}</p>${x>=500?`<div class="tags"><span class="tag sun">${L.cmb.dbl}</span></div>`:""}</article>`}).join("")}</div></div>`}
+    <p>${esc(c.items.map(([id,n])=>n+"× "+nm(byId(id))).join(" · "))}</p>${x>=500?`<div class="tags"><span class="tag sun">${L.cmb.dbl}</span></div>`:""}`;
+    // photo strip: the real menu photos of the combo's dishes, side by side
+    return ph.length?`<article class="dish ph cmb"><div class="img cimg" aria-hidden="true">${ph.map(m=>`<img src="${esc(m.image_url)}" alt="" loading="lazy" decoding="async">`).join("")}</div><div class="dbody">${body}</div></article>`:`<article class="dish cmb">${body}</article>`}).join("")}</div></div>`}
 function addCombo(cid){const c=COMBOS.find(x=>x.id===cid),L=t();if(!c||!cmbOk(c))return;
   for(const [id,n] of c.items)if(cartN(id)+n>capOf(id))return toast(capMsg(id));
   for(const [id,n] of c.items){const m=byId(id),ex=ui.cart.find(k=>k.key===id);if(ex)ex.qty+=n;else ui.cart.push({key:id,id,qty:n,price:m.price,jain:false,dealFrom:null})}

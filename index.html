@@ -181,6 +181,8 @@ button.tbl{background:var(--white);cursor:pointer;text-align:left;font:inherit}
 .dish.ph .dbody{padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}
 .img{display:block;border:0;padding:0;width:100%;background:var(--light);cursor:zoom-in}
 .img img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.img.cimg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;aspect-ratio:16/9;overflow:hidden;cursor:default;background:var(--line)}
+.img.cimg img{height:100%;aspect-ratio:auto;min-width:0}
 .zoom img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;margin-bottom:12px;background:var(--light)}
 .img.fitc,.zoom.fitc{position:relative;overflow:hidden;isolation:isolate}.zoom.fitc{border-radius:14px;margin-bottom:12px}
 .img.fitc::before,.zoom.fitc::before{content:"";position:absolute;inset:-24px;background:var(--bgi) center/cover no-repeat;filter:blur(18px) brightness(.92);z-index:-1}
@@ -450,6 +452,6 @@ a.ghost{color:var(--ink)}a.tel,a[href^="tel:"]{color:var(--maroon)}
 <div class="toast" id="toast" role="status"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="app.js?v=115"></script>
+<script src="app.js?v=116"></script>
 </body>
 </html>
