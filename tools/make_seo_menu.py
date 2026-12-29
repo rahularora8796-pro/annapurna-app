@@ -35,7 +35,7 @@ def restaurant(menu_url=None, menu=None):
                         "North Indian meals, sandwiches, pizza and shakes, made fresh for every order.",
          "slogan": "Pure veg, perfected.", "url": SITE + "/", "image": [SITE + "/og-image.png", SITE + "/ig/google-cover-thali.jpg"],
          "logo": SITE + "/ig/google-logo.png", "servesCuisine": CUISINE, "priceRange": "₹100–₹300",
-         "telephone": PHONE, "currenciesAccepted": "INR", "acceptsReservations": True, "hasMap": MAPS, "address": ADDRESS, "geo": GEO,
+         "telephone": PHONE, "email": "hello.annapurnaindore@gmail.com", "currenciesAccepted": "INR", "acceptsReservations": True, "hasMap": MAPS, "address": ADDRESS, "geo": GEO,
          "sameAs": [INSTA],
          "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": d_, "opens": o, "closes": c}
                                        for d_, o, c in HOURS],
@@ -136,7 +136,7 @@ footer{{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}}
 <p>H3, Metro Tower, Scheme No. 54, PU-4, Vijay Nagar, Indore, Madhya Pradesh 452010.<br>
 At the table, scan the QR code to see the menu and order. Pay when you are done.</p>
 <ul>{hrs}</ul>
-<p><a href="tel:+919243209595">Call +91 92432 09595</a> · <a href="https://wa.me/919243209595">WhatsApp</a> · <a href="{MAPS}">Get directions</a> · <a href="{INSTA}">Instagram</a> · <a href="{REVIEW}">Review us on Google</a></p>
+<p><a href="tel:+919243209595">Call +91 92432 09595</a> · <a href="https://wa.me/919243209595">WhatsApp</a> · <a href="mailto:hello.annapurnaindore@gmail.com">hello.annapurnaindore@gmail.com</a> · <a href="{MAPS}">Get directions</a> · <a href="{INSTA}">Instagram</a> · <a href="{REVIEW}">Review us on Google</a></p>
 </div>
 </main>
 <footer>Prices in Indian rupees. Menu updated {datetime.date.today().strftime('%d %b %Y')}.</footer>
