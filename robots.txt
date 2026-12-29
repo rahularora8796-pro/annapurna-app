@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /staff/
+Disallow: /photo-inbox/
+Disallow: /invoice/
+Disallow: /review/
+
+Sitemap: https://annapurnaindore.com/sitemap.xml
