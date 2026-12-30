@@ -82,7 +82,7 @@ function draw(d){
   const rows=(d.items||[]).map(i=>`<tr><td>${esc(hi&&i.name_hi?i.name_hi:i.name_en)}${!hi&&i.name_hi?`<span class="hi">${esc(i.name_hi)}</span>`:""}</td><td class="r">${i.qty}</td><td class="r">${rs(i.price)}</td><td class="r">${rs(i.amount)}</td></tr>`).join("");
   const due=+d.due||0;
   $("#out").innerHTML=`<div class="inv">
-  <div class="top"><div><p class="br">ANNAPURNA</p><p class="tag">PURE VEG CAFE</p><p class="addr">${esc((d.shop&&d.shop.address)||"H-3-A, Metro Tower, Scheme No. 54, PU-4, Vijay Nagar, Indore 452010")}${d.shop&&d.shop.phone?"<br>"+esc(d.shop.phone):""}<br>annapurnaindore.com · hello.annapurnaindore@gmail.com<br>FSSAI Reg. No. 21426850014963</p></div>
+  <div class="top"><div><p class="br">ANNAPURNA</p><p class="tag">PURE VEG CAFE</p><p class="addr">${esc((d.shop&&d.shop.address)||"H-3-A, Metro Tower, Scheme No. 54, PU-4, Vijay Nagar, Indore 452010")}${d.shop&&d.shop.phone?"<br>"+esc(d.shop.phone):""}<br>annapurnaindore.com · hello.annapurnaindore@gmail.com<br>Annapurna Cafe and Restaurant · FSSAI Reg. No. 21426850014963</p></div>
   <div class="ttl"><h1>${T.inv}</h1><div class="no">${T.no} <b>${esc(d.no)}</b><br>${T.date}: ${esc(day)}, ${esc(tm)}</div></div></div>
   <div class="meta"><div><b>${T.billTo}</b>${esc(bt||d.name||"—")}${bt&&d.name?`<br><span style="color:var(--soft)">${esc(d.name)}</span>`:""}${d.phone?`<br><span style="color:var(--soft)">${esc(d.phone)}</span>`:""}</div>
   <div><b>${T.order}</b>${esc(where)}<br>${T.paidBy}: ${esc(meth)}</div></div>

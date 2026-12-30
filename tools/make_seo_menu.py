@@ -12,11 +12,11 @@ import json, sys, html, datetime
 from collections import OrderedDict
 
 SITE = "https://annapurnaindore.com"
-NAME = "Annapurna Pure Veg Cafe & Restaurant"
+NAME = "Annapurna Cafe and Restaurant"  # as on the FSSAI registration
 PHONE = "+91-92432-09595"
 REVIEW = "https://g.page/r/CRI79wqG7nbwEBM/review"
 INSTA = "https://www.instagram.com/annapurna_indore/"
-MAPS = "https://www.google.com/maps/search/?api=1&query=Annapurna+Pure+Veg+Cafe+%26+Restaurant+Metro+Tower+Vijay+Nagar+Indore"
+MAPS = "https://www.google.com/maps/search/?api=1&query=Annapurna+Cafe+and+Restaurant+Metro+Tower+Vijay+Nagar+Indore"
 HOURS = [  # same as Google Business Profile, WhatsApp and Zomato
     (["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "09:00", "23:30"),
     (["Sunday"], "12:00", "23:30"),
@@ -29,7 +29,7 @@ CUISINE = ["Vegetarian", "North Indian", "Indian", "Cafe", "Chinese", "Italian"]
 
 def restaurant(menu_url=None, menu=None):
     d = {"@context": "https://schema.org", "@type": "Restaurant", "@id": SITE + "/#restaurant", "name": NAME,
-         "alternateName": ["Annapurna", "Annapurna Cafe Indore", "Annapurna Vijay Nagar"],
+         "alternateName": ["Annapurna", "Annapurna Pure Veg Cafe", "Annapurna Cafe Indore", "Annapurna Vijay Nagar"],
          "description": "Pure veg cafe and restaurant at Metro Tower, Vijay Nagar, Indore. Chai, coffee, thalis, "
                         "North Indian meals, sandwiches, pizza and shakes, made fresh for every order.",
          "slogan": "Pure veg, perfected.", "url": SITE + "/", "image": [SITE + "/og-image.png", SITE + "/ig/google-cover-thali.jpg"],
@@ -83,7 +83,7 @@ def main(path):
 <meta name="theme-color" content="#8A4521">
 <meta property="og:type" content="restaurant.menu">
 <meta property="og:site_name" content="Annapurna">
-<meta property="og:title" content="Menu · Annapurna Pure Veg Cafe & Restaurant, Indore">
+<meta property="og:title" content="Menu · {NAME}, Indore">
 <meta property="og:description" content="Thali from ₹99, chai, coffee, North Indian, sandwiches, pizza and shakes. Metro Tower, Vijay Nagar.">
 <meta property="og:url" content="{SITE}/menu/">
 <meta property="og:image" content="{SITE}/og-image.png">
