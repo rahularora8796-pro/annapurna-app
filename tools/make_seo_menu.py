@@ -17,12 +17,11 @@ PHONE = "+91-92432-09595"
 REVIEW = "https://g.page/r/CRI79wqG7nbwEBM/review"
 INSTA = "https://www.instagram.com/annapurna_indore/"
 MAPS = "https://www.google.com/maps/search/?api=1&query=Annapurna+Pure+Veg+Cafe+%26+Restaurant+Metro+Tower+Vijay+Nagar+Indore"
-HOURS = [  # same as the Google Business Profile
-    (["Monday", "Tuesday", "Friday", "Saturday"], "09:00", "23:30"),
-    (["Wednesday", "Thursday"], "09:00", "23:00"),
+HOURS = [  # same as Google Business Profile, WhatsApp and Zomato
+    (["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "09:00", "23:30"),
     (["Sunday"], "12:00", "23:30"),
 ]
-ADDRESS = {"@type": "PostalAddress", "streetAddress": "H3, Metro Tower, Scheme No. 54, PU-4, Vijay Nagar",
+ADDRESS = {"@type": "PostalAddress", "streetAddress": "H-3-A, Metro Tower, Scheme No. 54, PU-4, Vijay Nagar",
            "addressLocality": "Indore", "addressRegion": "Madhya Pradesh", "postalCode": "452010", "addressCountry": "IN"}
 GEO = {"@type": "GeoCoordinates", "latitude": 22.753495, "longitude": 75.897054}
 CUISINE = ["Vegetarian", "North Indian", "Indian", "Cafe", "Chinese", "Italian"]
@@ -133,7 +132,7 @@ footer{{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}}
 {"".join(secs)}
 <div class="info">
 <h2>Visit Annapurna</h2>
-<p>H3, Metro Tower, Scheme No. 54, PU-4, Vijay Nagar, Indore, Madhya Pradesh 452010.<br>
+<p>H-3-A, Metro Tower, Scheme No. 54, PU-4, Vijay Nagar, Indore, Madhya Pradesh 452010.<br>FSSAI Reg. No. 21426850014963<br>
 At the table, scan the QR code to see the menu and order. Pay when you are done.</p>
 <ul>{hrs}</ul>
 <p><a href="tel:+919243209595">Call +91 92432 09595</a> · <a href="https://wa.me/919243209595">WhatsApp</a> · <a href="mailto:hello.annapurnaindore@gmail.com">hello.annapurnaindore@gmail.com</a> · <a href="{MAPS}">Get directions</a> · <a href="{INSTA}">Instagram</a> · <a href="{REVIEW}">Review us on Google</a></p>

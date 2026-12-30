@@ -56,7 +56,7 @@ ${due ? line("Received now", rs(Number(inv.total) - due)) + line("Due (pay later
 <p style="margin:6px 0 0;font-size:13px;color:#7A5A44">Tap a star to rate us · <a href="${review}" style="color:#8A4521">Write a review</a></p>
 </td></tr></table>
 <p style="margin:20px 0 6px;text-align:center"><a href="${link}" style="display:inline-block;background:#8A4521;color:#F7F0E6;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px">View / Download invoice (PDF)</a></p>
-<p style="margin:14px 0 0;font-size:12px;color:#7A5A44;text-align:center;line-height:1.6">${esc(inv.shop?.address || "Metro Tower, Scheme No. 54, Vijay Nagar, Indore")}${inv.shop?.phone ? " · " + esc(inv.shop.phone) : ""}<br>This bill does not include GST.</p>
+<p style="margin:14px 0 0;font-size:12px;color:#7A5A44;text-align:center;line-height:1.6">${esc(inv.shop?.address || "Metro Tower, Scheme No. 54, Vijay Nagar, Indore")}${inv.shop?.phone ? " · " + esc(inv.shop.phone) : ""}<br>FSSAI Reg. No. 21426850014963<br>This bill does not include GST.</p>
 </td></tr></table></td></tr></table></body></html>`;
   const text = `Annapurna - Pure Veg Cafe\nInvoice ${inv.no} · ${day}, ${tm}\n` +
     (inv.items || []).map((i) => `${i.qty} x ${i.name_en}  ${rs(i.amount)}`).join("\n") +
