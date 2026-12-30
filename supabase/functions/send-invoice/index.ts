@@ -60,7 +60,7 @@ ${due ? line("Received now", rs(Number(inv.total) - due)) + line("Due (pay later
 </td></tr></table></td></tr></table></body></html>`;
   const text = `Annapurna - Pure Veg Cafe\nInvoice ${inv.no} · ${day}, ${tm}\n` +
     (inv.items || []).map((i) => `${i.qty} x ${i.name_en}  ${rs(i.amount)}`).join("\n") +
-    `\nTotal ${rs(inv.total)}${due ? ` (due ${rs(due)})` : ""}\nView / download: ${link}\nNext visit: ₹20 off with code AGAIN20 (bill ₹200+)\nHow was your visit? Rate us: ${review}\nThis bill does not include GST.`;
+    `\nTotal ${rs(inv.total)}${due ? ` (due ${rs(due)})` : ""}\nView / download: ${link}\nNext visit: ₹20 off with code AGAIN20 (bill ₹200+)\nHow was your visit? Rate us: ${review}\nFSSAI Reg. No. 21426850014963\nThis bill does not include GST.`;
   return { html, text, subject: `Your Annapurna invoice ${inv.no} · ${rs(inv.total)}` };
 }
 
