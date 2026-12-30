@@ -122,7 +122,7 @@ footer{{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}}
 </head>
 <body>
 <header>
-<a class="home" href="/">ANNAPURNA · PURE VEG CAFE &amp; RESTAURANT</a>
+<a class="home" href="/">ANNAPURNA CAFE AND RESTAURANT · PURE VEG</a>
 <h1>Our menu</h1>
 <p>Pure veg, perfected. Chai and coffee, thalis, North Indian meals, sandwiches, pizza and shakes at Metro Tower, Vijay Nagar, Indore. Every order is made fresh.</p>
 <a class="btn" href="/?utm_source=menu_page">Order from your table</a>
