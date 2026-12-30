@@ -16,7 +16,8 @@ NAME = "Annapurna Cafe and Restaurant"  # as on the FSSAI registration
 PHONE = "+91-92432-09595"
 REVIEW = "https://g.page/r/CRI79wqG7nbwEBM/review"
 INSTA = "https://www.instagram.com/annapurna_indore/"
-MAPS = "https://www.google.com/maps/search/?api=1&query=Annapurna+Cafe+and+Restaurant+Metro+Tower+Vijay+Nagar+Indore"
+MAPS = "https://maps.google.com/?cid=17327298875831565074"  # the Google Business Profile
+EMBED = "https://www.google.com/maps?q=Annapurna+Cafe+and+Restaurant,+Metro+Tower,+Vijay+Nagar,+Indore&output=embed"
 HOURS = [  # same as Google Business Profile, WhatsApp and Zomato
     (["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "09:00", "23:30"),
     (["Sunday"], "12:00", "23:30"),
@@ -35,7 +36,7 @@ def restaurant(menu_url=None, menu=None):
          "slogan": "Pure veg, perfected.", "url": SITE + "/", "image": [SITE + "/og-image.png", SITE + "/ig/google-cover-thali.jpg"],
          "logo": SITE + "/ig/google-logo.png", "servesCuisine": CUISINE, "priceRange": "₹100–₹300",
          "telephone": PHONE, "email": "hello.annapurnaindore@gmail.com", "currenciesAccepted": "INR", "acceptsReservations": True, "hasMap": MAPS, "address": ADDRESS, "geo": GEO,
-         "sameAs": [INSTA],
+         "sameAs": [INSTA, MAPS],
          "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": d_, "opens": o, "closes": c}
                                        for d_, o, c in HOURS],
          "hasMenu": menu if menu else (menu_url or SITE + "/menu/")}
@@ -136,6 +137,8 @@ footer{{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}}
 At the table, scan the QR code to see the menu and order. Pay when you are done.</p>
 <ul>{hrs}</ul>
 <p><a href="tel:+919243209595">Call +91 92432 09595</a> · <a href="https://wa.me/919243209595">WhatsApp</a> · <a href="mailto:hello.annapurnaindore@gmail.com">hello.annapurnaindore@gmail.com</a> · <a href="{MAPS}">Get directions</a> · <a href="{INSTA}">Instagram</a> · <a href="{REVIEW}">Review us on Google</a></p>
+<iframe title="Annapurna on Google Maps" src="{EMBED}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:260px;border:0;border-radius:12px;margin-top:8px"></iframe>
+<p>Looking for lunch? See our <a href="/thali/">thalis in Vijay Nagar</a>.</p>
 </div>
 </main>
 <footer>Prices in Indian rupees. Menu updated {datetime.date.today().strftime('%d %b %Y')}.</footer>
@@ -151,9 +154,99 @@ At the table, scan the QR code to see the menu and order. Pay when you are done.
     open("sitemap.xml", "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"  <url><loc>{SITE}/</loc><lastmod>{today}</lastmod><priority>1.0</priority></url>\n"
-        f"  <url><loc>{SITE}/menu/</loc><lastmod>{today}</lastmod><priority>0.9</priority></url>\n</urlset>\n")
+        f"  <url><loc>{SITE}/menu/</loc><lastmod>{today}</lastmod><priority>0.9</priority></url>\n"
+        f"  <url><loc>{SITE}/thali/</loc><lastmod>{today}</lastmod><priority>0.8</priority></url>\n</urlset>\n")
+    thali_page(rows, page)
     print("menu items", n, "sections", len(cats))
     return restaurant()
+
+
+def thali_page(rows, menu_html):
+    """Landing page for 'thali in Vijay Nagar' searches, built from the live thali rows."""
+    import re
+    esc = html.escape
+    th = [r for r in rows if r.get("cat") == "thali"]
+    cards = []
+    for r in th:
+        sun = f'<span class="sun">₹{r["sun_price"]} on Sundays</span>' if r.get("sun_price") else ""
+        img = f'<img src="{esc(r["img"])}" alt="{esc(r["name_en"])} at Annapurna, Vijay Nagar, Indore" loading="lazy" width="640" height="360">' if r.get("img") else ""
+        cards.append(f'<article>{img}<div><h2>{esc(r["name_en"])}</h2><p>{esc(r["descr"])}</p><b>₹{r["price"]}</b>{sun}</div></article>')
+    items_ld = [{"@type": "MenuItem", "name": r["name_en"], "description": r["descr"], **({"image": r["img"]} if r.get("img") else {}),
+                 "suitableForDiet": "https://schema.org/VegetarianDiet",
+                 "offers": {"@type": "Offer", "price": str(r["price"]), "priceCurrency": "INR"}} for r in th]
+    ld = restaurant(menu={"@type": "Menu", "name": "Thalis at Annapurna", "url": SITE + "/thali/",
+                          "hasMenuSection": [{"@type": "MenuSection", "name": "Thalis & Lunch Combos", "hasMenuItem": items_ld}]})
+    hrs = "".join(f"<li><span>{', '.join(d[:3] for d in days)}</span><span>{o} – {c}</span></li>" for days, o, c in HOURS)
+    style = re.search(r"<style>(.*?)</style>", menu_html, re.S).group(1)
+    special = next((r for r in th if r["id"] == "thali1"), None)
+    regular = next((r for r in th if r["id"] == "thali0"), None)
+    lead = (f"Regular Thali ₹{regular['price']}" if regular else "") + (f", Special Thali ₹{special['price']}" if special else "")
+    page = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thali in Vijay Nagar, Indore · {NAME}</title>
+<meta name="description" content="Pure veg thali at Metro Tower, Vijay Nagar, Indore. {lead}. Butter rotis, dal, rice and fresh sabzi, made fresh every day at Annapurna Cafe and Restaurant.">
+<link rel="canonical" href="{SITE}/thali/">
+<meta name="theme-color" content="#8A4521">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Annapurna">
+<meta property="og:title" content="Thali in Vijay Nagar, Indore · Annapurna">
+<meta property="og:description" content="{lead}. Pure veg, made fresh. Metro Tower, Vijay Nagar.">
+<meta property="og:url" content="{SITE}/thali/">
+<meta property="og:image" content="{SITE}/ig/google-cover-thali.jpg">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Hind:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<style>{style}
+.cards{{display:grid;gap:14px;margin-top:20px}}
+article{{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}}
+article img{{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}}
+article div{{padding:14px 16px}}article h2{{margin:0 0 4px}}article p{{margin:0 0 8px;color:var(--soft)}}
+article b{{color:var(--cog);font-family:Poppins,system-ui,sans-serif;font-size:20px}}
+.sun{{margin-left:10px;font-size:14px;color:var(--soft)}}
+.why li{{display:block}}
+</style>
+</head>
+<body>
+<header>
+<a class="home" href="/">ANNAPURNA CAFE AND RESTAURANT · PURE VEG</a>
+<h1>Thali in Vijay Nagar, Indore</h1>
+<p>A full pure veg meal on one plate, made fresh every day at Metro Tower, Vijay Nagar. Butter rotis, dal, rice and fresh sabzi, with paneer, raita and papad in the Special Thali.</p>
+<a class="btn" href="/?utm_source=thali_page">Order from your table</a>
+</header>
+<main>
+<div class="cards">{"".join(cards)}</div>
+<div class="info why">
+<h2>Why people come back</h2>
+<ul>
+<li>100% vegetarian kitchen. Pure veg, perfected.</li>
+<li>Rotis are made fresh on the tawa and served hot with butter.</li>
+<li>Order from your table: scan the QR, pick your thali and pay when you are done.</li>
+<li>Easy to reach at Metro Tower, Scheme No. 54, Vijay Nagar, near Vijay Nagar Square.</li>
+</ul>
+</div>
+<div class="info">
+<h2>Visit Annapurna</h2>
+<p>H-3-A, Metro Tower, Scheme No. 54, PU-4, Vijay Nagar, Indore, Madhya Pradesh 452010.</p>
+<ul>{hrs}</ul>
+<p><a href="tel:+919243209595">Call +91 92432 09595</a> · <a href="https://wa.me/919243209595">WhatsApp</a> · <a href="{MAPS}">Get directions</a> · <a href="/menu/">Full menu</a> · <a href="{REVIEW}">Review us on Google</a></p>
+<iframe title="Annapurna on Google Maps" src="{EMBED}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:260px;border:0;border-radius:12px;margin-top:8px"></iframe>
+</div>
+</main>
+<footer>Prices in Indian rupees. Updated {datetime.date.today().strftime('%d %b %Y')}.</footer>
+</body>
+</html>
+"""
+    import os
+    os.makedirs("thali", exist_ok=True)
+    open("thali/index.html", "w").write(page)
+    print("thali page", len(th), "items")
 
 
 if __name__ == "__main__":
